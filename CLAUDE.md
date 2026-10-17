@@ -174,14 +174,35 @@ Canonical / hreflang / `<html lang>` / `og:locale` all come from `App\Services\S
 
 ### Live lessons on Derslik (meeting.harmoniva.app)
 
-Ad-hoc video lessons a teacher starts from the CRM dashboard ("Live lesson" card, also `/teacher|school/live-lessons`). Derslik is the self-hosted lesson platform (separate repo `mitokande/derslik`); Harmoniva talks to its REST API (`/api/v1`, Bearer key from Derslik's admin panel → API tab) through `App\Services\Derslik\DerslikClient`, and all lifecycle goes through `LiveLessonService` (start / end / liveStatus). Config: `services.derslik` (`DERSLIK_URL`, `DERSLIK_API_KEY`, `DERSLIK_LESSON_HOURS`) — **an empty key hides the feature** (card, nav item, routes 404). Requires the `hostLiveLessons` capability (premium), like the Zoom lesson room.
+Ad-hoc video lessons a teacher starts from the CRM dashboard ("Live lesson" card, also `/teacher|school/live-lessons`). Derslik is our own self-hosted lesson platform (see **Derslik — the other side** below); Harmoniva talks to its REST API through `App\Services\Derslik\DerslikClient`, and all lifecycle goes through `LiveLessonService` (start / end / liveStatus). Config: `services.derslik` (`DERSLIK_URL`, `DERSLIK_API_KEY`, `DERSLIK_LESSON_HOURS`) — **an empty key hides the feature** (card, nav item, routes 404). Requires the `hostLiveLessons` capability (premium), like the Zoom lesson room. This is separate from the Zoom Lesson Room (`LessonRoomController`, appointment-bound); the two do not share code.
 
 - `live_lessons` table: `derslik_room_id`, `teacher_url` (**encrypted cast** — contains Derslik's teacher key), `student_url`, `share_token` (24 chars), `ended_at`.
 - Every shared link is a harmoniva.app page that embeds Derslik in an iframe (`?embed=1&name=`): teacher side `GET /live-lessons/{liveLesson}/room` (owner only, `no-store`), student side `GET /live/{token}` (**public** — Derslik's waiting room keeps people out until the teacher admits them; signed-in users get their name prefilled; ended/expired → 410 page). The Derslik student URL itself is never shown.
-- The room page answers Derslik's `ready`/`joined` postMessage with `{ type: 'share-url', url }`, so Derslik's own share button also shows the harmoniva.app link. Derslik only accepts a URL on the parent page's own origin, and its `FRAME_ANCESTORS` must list harmoniva.app.
-- Ending (`POST …/live-lessons/{id}/end`) disconnects everyone and deletes the Derslik room; the link closes even if Derslik is unreachable. `derslik:close-stale-lessons` (hourly) does the same for lessons older than `DERSLIK_LESSON_HOURS`. Max 5 open lessons per teacher.
+- The room page answers Derslik's `ready`/`joined` postMessage with `{ type: 'share-url', url }`, so Derslik's own share button also shows the harmoniva.app link.
+- Ending (`POST …/live-lessons/{id}/end`) disconnects everyone and deletes the Derslik room; the link closes even if Derslik is unreachable. `derslik:close-stale-lessons` (hourly) does the same for lessons older than `DERSLIK_LESSON_HOURS`. Max 5 open lessons per teacher (`LiveLessonService::MAX_OPEN_PER_TEACHER`).
+- Views: `resources/views/teacher/live-lessons/*` (dashboard card, list page, shared copy/share Alpine helper), `resources/views/lessons/live-room.blade.php` + `live-room-ended.blade.php`. Strings: `teacher.live_lessons.*` + `teacher.nav.live_lessons` in the 7 full locales.
 
-Tests: `tests/Feature/DerslikLiveLessonTest.php` (Derslik faked with `Http::fake`).
+Tests: `tests/Feature/DerslikLiveLessonTest.php` (20 tests, Derslik faked with `Http::fake`; outages are simulated with a flag because a second `Http::fake()` does not override earlier stubs).
+
+#### Derslik — the other side
+
+Derslik is a separate project built for music lessons, **not** part of this repo and **not** on this server — changes to it are made there, not here.
+
+- Repo `github.com/mitokande/derslik`; runs on its own Hetzner server (46.224.29.31, Ubuntu 22.04) in `/opt/derslik`. Stack: Node 20 + Express (`server.js`, JSON store in `data/`), LiveKit SFU (WebRTC; UDP 50000–60000, TCP 7881, TURN UDP 3478), Caddy for TLS. systemd services `derslik`, `livekit`, `caddy`. Its own README covers operations; it has an e2e suite (`npm test`).
+- Domain: `meeting.harmoniva.app` is an A record in the harmoniva.app DNS pointing to 46.224.29.31 (must stay DNS-only — a proxying CDN breaks WebRTC). The old `46-224-29-31.sslip.io` address redirects there.
+- What a room is: one persistent teacher link (`/r/{id}?t={teacherKey}` — a credential) and one student link (`/r/{id}`); waiting room (teacher admits); six layout presets the teacher picks; each participant may pair a phone as a piano camera (QR / 6-digit code → `meeting.harmoniva.app/k`, opened directly on the phone, not embedded); PDF sheet music with page turning and pen; music-mode audio; teacher device panel.
+- REST API `/api/v1` (Bearer `dk_…` key): rooms CRUD, `POST /rooms/{id}/end`, `POST /rooms/{id}/teacher-link` (rotate), participants (+ remove), sheets. Errors are `{ error: { code, message, field? } }`; 300 requests/min per key. Reference: `https://meeting.harmoniva.app/api-docs`, spec `/api/v1/openapi.json`. Keys are created/revoked in Derslik's admin panel → **API** tab (`/gelistirici`); Harmoniva's production key is named **"Harmoniva (harmoniva.app)"** — to rotate, create a new key there, update `DERSLIK_API_KEY`, then revoke the old one.
+- Embed contract (what `live-room.blade.php` relies on):
+  - iframe `allow="camera; microphone; display-capture; fullscreen; autoplay; screen-wake-lock; clipboard-write; web-share"`.
+  - Derslik → parent: `{ source: 'derslik', type: 'ready'|'waiting'|'joined'|'left'|'ended', roomId, role }` (no secrets). Parent → Derslik: `{ type: 'leave' }`, `{ type: 'share-url', url }` (accepted only if `url` is https on the parent page's own origin).
+  - Derslik sends `Content-Security-Policy: frame-ancestors 'self' https://harmoniva.app https://*.harmoniva.app` (its `FRAME_ANCESTORS` env). **Any other parent origin (a new domain, a staging host, localhost) gets a blank iframe** until it is added there.
+
+#### Deployment notes (2026-10-17)
+
+- Shipped as commit `fd7bf49` (applied with `git am` as the `harmoniva` user), migration `2026_10_17_000001_create_live_lessons_table`, `DERSLIK_*` appended to `.env`. Pre-deploy backup of `.env` + touched files: `/root/harmoniva-yedek-20261017-1548-derslik-patch.tgz`.
+- **Trap — root-owned paths in the source tree.** Earlier sessions running as root left files/dirs owned by `root` (`find app bootstrap config database resources routes tests -user root`). Git runs as `harmoniva`; when `resources/views/lessons/` was root-owned, `git am` failed half-way and left tracked files (incl. `routes/web.php`) deleted until restored with `git checkout HEAD -- <files>`. Before applying patches, check that every target directory is writable by `harmoniva` (or `chown` it), and never run git here as root (it would leave root-owned objects in `.git`).
+- The scheduler runs from **root's** crontab (`* * * * * … php8.2 artisan schedule:run`), so `derslik:close-stale-lessons` runs hourly with the rest.
+- Rollback: clear `DERSLIK_API_KEY` to hide the feature instantly; full removal = `php artisan migrate:rollback --step=1` + `git revert fd7bf49`.
 
 ### Email Center (Amazon SES)
 
