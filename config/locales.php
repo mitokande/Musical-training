@@ -57,6 +57,7 @@ return [
         '/terms-of-service' => 'pages.terms-of-service',
         '/privacy-policy' => 'pages.privacy-policy',
         '/delete-account' => 'pages.delete-account',
+        '/live-lessons-guide' => 'pages.live-lessons-guide',
     ],
 
     /*
@@ -96,6 +97,7 @@ return [
         '/terms-of-service' => 'terms',
         '/privacy-policy' => 'privacy',
         '/delete-account' => 'delete_account',
+        '/live-lessons-guide' => 'live_lessons_guide',
     ],
 
     /*

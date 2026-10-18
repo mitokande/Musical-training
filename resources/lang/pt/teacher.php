@@ -749,6 +749,12 @@ return [
         'student_link_hint' => 'Seu aluno entra com este link e participa assim que você o admitir.',
         'auto_close' => 'As aulas que você não encerrar fecham sozinhas após :hours horas.',
         'locked' => 'As aulas ao vivo fazem parte do Teacher Premium.',
+        // The public Live Lessons guide (/live-lessons-guide): the CRM card and
+        // the sidebar send a teacher there, and the list page carries its summary.
+        'guide_heading' => 'Como usar as aulas ao vivo',
+        'guide_summary' => 'Abra uma sala, envie o link para o seu aluno e aponte um celular para o teclado como segunda câmera. O guia completo mostra os ângulos de câmera, onde colocar o celular em um piano vertical, de cauda ou digital, luz, som e as suas :hours horas de aula por mês.',
+        'guide_cta' => 'Ler o guia completo',
+        'guide_link' => 'Como funciona',
         'with_teacher' => 'Professor: :name',
         'back' => 'Voltar',
         'ended_title' => 'Esta aula foi encerrada',

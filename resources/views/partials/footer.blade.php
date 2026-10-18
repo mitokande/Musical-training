@@ -102,6 +102,7 @@ $footerCurrent = $footerLanguages[$footerLocale] ?? $footerLanguages['en'];
                 <ul class="space-y-2.5 text-sm">
                     <li><a href="{{ locale_url('/help') }}"               class="ft-link">{{ __('app.footer.help_center') }}</a></li>
                     <li><a href="{{ locale_url('/how-it-works') }}"       class="ft-link">{{ __('app.footer.how_it_works_guide') }}</a></li>
+                    <li><a href="{{ locale_url('/live-lessons-guide') }}"  class="ft-link">{{ __('app.footer.live_lessons_guide') }}</a></li>
                     <li><a href="{{ locale_url('/find-teachers') }}"      class="ft-link">{{ __('app.footer.find_teachers') }}</a></li>
                     <li><a href="{{ locale_url('/faq') }}"                class="ft-link">{{ __('app.footer.faq') }}</a></li>
                     <li><a href="{{ locale_url('/blog') }}"               class="ft-link">{{ __('app.footer.articles') }}</a></li>

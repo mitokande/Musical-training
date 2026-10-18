@@ -170,7 +170,7 @@
 
         @if(app(\App\Services\Derslik\DerslikClient::class)->configured())
             @if($caps['hostLiveLessons'])
-                <a href="{{ crm_route('live-lessons.index') }}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm {{ crm_route_is('live-lessons.*') ? 'active' : 'text-gray-700' }}">
+                <a href="{{ locale_url('/live-lessons-guide') }}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm {{ crm_route_is('live-lessons.*') ? 'active' : 'text-gray-700' }}">
                     <i data-lucide="video" class="w-[18px] h-[18px]"></i> {{ crm_trans('nav.live_lessons') }}
                 </a>
             @else

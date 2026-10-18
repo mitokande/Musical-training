@@ -912,6 +912,7 @@ return [
         'resources' => 'Kaynaklar',
         'help_center' => 'Yardım Merkezi',
         'how_it_works_guide' => 'Nasıl Çalışır',
+        'live_lessons_guide' => 'Canlı ders rehberi',
         'find_teachers' => 'Öğretmen ve Okul Bul',
         'faq' => 'Sık Sorulan Sorular',
         'articles' => 'Makaleler',

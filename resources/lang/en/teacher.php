@@ -787,6 +787,12 @@ return [
         'student_link_hint' => 'Your student joins with this link and enters once you admit them.',
         'auto_close' => 'Lessons you do not end close automatically after :hours hours.',
         'locked' => 'Live lessons are part of Teacher Premium.',
+        // The public Live Lessons guide (/live-lessons-guide): the CRM card and
+        // the sidebar send a teacher there, and the list page carries its summary.
+        'guide_heading' => 'How to use live lessons',
+        'guide_summary' => 'Open a room, send your student the link, then point a phone at the keyboard as a second camera. The full guide covers camera angles, where the phone goes on an upright, a grand or a digital piano, light, sound, and your :hours lesson hours a month.',
+        'guide_cta' => 'Read the full guide',
+        'guide_link' => 'How it works',
         'with_teacher' => 'Teacher: :name',
         'back' => 'Back',
         'ended_title' => 'This lesson has ended',

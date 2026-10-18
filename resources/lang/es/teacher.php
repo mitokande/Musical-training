@@ -749,6 +749,12 @@ return [
         'student_link_hint' => 'Tu alumno se une con este enlace y entra cuando lo admites.',
         'auto_close' => 'Las clases que no termines se cierran solas a las :hours horas.',
         'locked' => 'Las clases en directo forman parte de Teacher Premium.',
+        // The public Live Lessons guide (/live-lessons-guide): the CRM card and
+        // the sidebar send a teacher there, and the list page carries its summary.
+        'guide_heading' => 'Cómo usar las clases en directo',
+        'guide_summary' => 'Abre una sala, envía el enlace a tu alumno y apunta un móvil al teclado como segunda cámara. La guía completa explica los ángulos de cámara, dónde colocar el móvil en un piano vertical, de cola o digital, la luz, el sonido y tus :hours horas de clase al mes.',
+        'guide_cta' => 'Leer la guía completa',
+        'guide_link' => 'Cómo funciona',
         'with_teacher' => 'Profesor: :name',
         'back' => 'Atrás',
         'ended_title' => 'Esta clase ha terminado',

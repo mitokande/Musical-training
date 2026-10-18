@@ -889,6 +889,7 @@ return [
         'resources' => 'Resources',
         'help_center' => 'Help Center',
         'how_it_works_guide' => 'How it Works',
+        'live_lessons_guide' => 'Live lessons guide',
         'find_teachers' => 'Find Teachers & Schools',
         'faq' => 'FAQ',
         'articles' => 'Articles',

@@ -15,7 +15,12 @@
     </div>
 
     @if($canHost)
-        @include('teacher.live-lessons._start-form')
+        {{-- Into the guide rather than straight into a room: its first section is
+             the real start form, and the setup advice sits right under it. --}}
+        <a href="{{ locale_url('/live-lessons-guide') }}"
+           class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold rounded-xl shadow-sm transition">
+            <i data-lucide="video" class="w-4 h-4"></i> {{ crm_trans('live_lessons.start') }}
+        </a>
         @if($lessons->isNotEmpty())
             <div class="mt-4">
                 <h3 class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-1">{{ crm_trans('live_lessons.open_lessons') }}</h3>
@@ -28,9 +33,12 @@
         <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-amber-50 rounded-xl">
             <i data-lucide="lock" class="w-5 h-5 text-amber-600 shrink-0"></i>
             <p class="text-sm text-amber-800 flex-1">{{ crm_trans('live_lessons.locked') }}</p>
-            <a href="{{ route('checkout.show') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-white shrink-0" style="background:linear-gradient(135deg,#9333ea,#7c3aed);">
-                <i data-lucide="crown" class="w-3.5 h-3.5"></i> {{ __('app.dashboard.upgrade_premium') }}
-            </a>
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="{{ locale_url('/live-lessons-guide') }}" class="text-xs font-semibold text-amber-800 hover:text-amber-900 underline">{{ crm_trans('live_lessons.guide_link') }}</a>
+                <a href="{{ route('checkout.show') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-white" style="background:linear-gradient(135deg,#9333ea,#7c3aed);">
+                    <i data-lucide="crown" class="w-3.5 h-3.5"></i> {{ __('app.dashboard.upgrade_premium') }}
+                </a>
+            </div>
         </div>
     @endif
 </div>

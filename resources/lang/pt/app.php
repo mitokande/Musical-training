@@ -893,6 +893,7 @@ return [
     ],
     'footer' => [
         'how_it_works_guide' => 'Como funciona',
+        'live_lessons_guide' => 'Guia das aulas ao vivo',
         'find_teachers' => 'Encontrar professores e escolas',
         'brand_description' => 'Treinamento auditivo com IA para músicos, estudantes, professores e escolas de música. Desenvolva seu ouvido musical com exercícios personalizados, ferramentas interativas, acompanhamento de progresso e orientação de IA em tempo real.',
         'product' => 'Produto',

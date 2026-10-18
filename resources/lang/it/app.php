@@ -893,6 +893,7 @@ return [
     ],
     'footer' => [
         'how_it_works_guide' => 'Come funziona',
+        'live_lessons_guide' => 'Guida alle lezioni live',
         'find_teachers' => 'Trova insegnanti e scuole',
         'brand_description' => "Allenamento dell'orecchio con IA per musicisti, studenti, insegnanti e scuole di musica. Sviluppa il tuo orecchio musicale con esercizi personalizzati, strumenti interattivi, monitoraggio dei progressi e guida IA in tempo reale.",
         'product' => 'Prodotto',

@@ -178,4 +178,16 @@ return [
         ],
     ],
 
+    /*
+     * Live lesson allowance (Derslik rooms). Published figures only: nothing
+     * meters how long a room stays open yet, so these drive the copy on the
+     * public Live Lessons guide and in the CRM - they are not a quota the code
+     * checks. When metering lands, read these keys instead of new numbers.
+     */
+    'live_lessons' => [
+        'monthly_hours' => 50,
+        'topup_hours' => 50,
+        'topup_price_usd' => 5,
+    ],
+
 ];

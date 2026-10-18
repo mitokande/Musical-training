@@ -893,6 +893,7 @@ return [
     ],
     'footer' => [
         'how_it_works_guide' => 'Comment ça marche',
+        'live_lessons_guide' => 'Guide des cours en direct',
         'find_teachers' => 'Trouver professeurs et écoles',
         'brand_description' => "Entraînement auditif alimenté par l'IA pour musiciens, étudiants, enseignants et écoles de musique. Développez votre oreille musicale avec des exercices personnalisés, des outils interactifs, le suivi des progrès et des conseils IA en temps réel.",
         'product' => 'Produit',

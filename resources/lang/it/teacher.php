@@ -749,6 +749,12 @@ return [
         'student_link_hint' => 'Il tuo studente partecipa con questo link ed entra quando lo ammetti.',
         'auto_close' => 'Le lezioni che non termini si chiudono da sole dopo :hours ore.',
         'locked' => 'Le lezioni dal vivo fanno parte di Teacher Premium.',
+        // The public Live Lessons guide (/live-lessons-guide): the CRM card and
+        // the sidebar send a teacher there, and the list page carries its summary.
+        'guide_heading' => 'Come usare le lezioni dal vivo',
+        'guide_summary' => 'Apri un’aula, invia il link al tuo studente e punta un telefono sulla tastiera come seconda telecamera. La guida completa spiega gli angoli di ripresa, dove mettere il telefono su un pianoforte verticale, a coda o digitale, la luce, l’audio e le tue :hours ore di lezione al mese.',
+        'guide_cta' => 'Leggi la guida completa',
+        'guide_link' => 'Come funziona',
         'with_teacher' => 'Insegnante: :name',
         'back' => 'Indietro',
         'ended_title' => 'Questa lezione è terminata',

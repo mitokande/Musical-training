@@ -749,6 +749,12 @@ return [
         'student_link_hint' => 'Mit diesem Link tritt deine Schülerin oder dein Schüler bei und kommt herein, sobald du sie oder ihn einlässt.',
         'auto_close' => 'Stunden, die du nicht beendest, schließen sich nach :hours Stunden automatisch.',
         'locked' => 'Live-Unterricht ist Teil von Teacher Premium.',
+        // The public Live Lessons guide (/live-lessons-guide): the CRM card and
+        // the sidebar send a teacher there, and the list page carries its summary.
+        'guide_heading' => 'So nutzt du den Live-Unterricht',
+        'guide_summary' => 'Öffne einen Raum, schick den Link an deine Schülerin oder deinen Schüler und richte ein Handy als zweite Kamera auf die Tasten. Der ausführliche Leitfaden erklärt Kamerawinkel, den Platz des Handys am Klavier, Flügel oder Digitalpiano, Licht, Ton und deine :hours Unterrichtsstunden pro Monat.',
+        'guide_cta' => 'Zum ausführlichen Leitfaden',
+        'guide_link' => 'So funktioniert es',
         'with_teacher' => 'Lehrkraft: :name',
         'back' => 'Zurück',
         'ended_title' => 'Diese Stunde ist beendet',

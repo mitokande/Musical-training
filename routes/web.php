@@ -60,6 +60,7 @@ use App\Http\Controllers\GameController as MusicGameController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LearningPathController;
 use App\Http\Controllers\LessonRoomController;
+use App\Http\Controllers\LiveLessonGuideController;
 use App\Http\Controllers\LiveLessonRoomController;
 use App\Http\Controllers\MyAppointmentsController;
 use App\Http\Controllers\MySchoolsController;
@@ -164,6 +165,10 @@ Route::get('/blog/{slug}', [BlogPostController::class, 'show'])
     ->name('blog.post');
 Route::get('/article/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
 Route::get('/ear-training-guide', fn () => view('pages.ear-training-guide'))->name('page.ear-training-guide');
+// Public on purpose, and a controller rather than a closure: the page is the
+// marketing explainer for live lessons AND the premium teacher's start form,
+// so it needs the viewer's hosting capability. Signed out it is pure copy.
+Route::get('/live-lessons-guide', [LiveLessonGuideController::class, 'show'])->name('page.live-lessons-guide');
 Route::get('/music-theory-basics', fn () => view('pages.music-theory-basics'))->name('page.music-theory-basics');
 Route::get('/contact', fn () => view('pages.contact'))->name('page.contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.submit');
@@ -203,6 +208,7 @@ Route::prefix('{locale}')
         $controllerPages = [
             '/find-teachers' => [TeacherPublicProfileController::class, 'index'],
             '/learn' => [PageController::class, 'learnView'],
+            '/live-lessons-guide' => [LiveLessonGuideController::class, 'show'],
         ];
 
         foreach ((array) config('locales.public_pages') as $path => $view) {

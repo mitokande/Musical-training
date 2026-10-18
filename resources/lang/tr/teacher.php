@@ -748,6 +748,12 @@ return [
         'student_link_hint' => 'Öğrenciniz bu bağlantıyla katılır, siz kabul edince derse girer.',
         'auto_close' => 'Bitirmediğiniz dersler :hours saat sonra kendiliğinden kapanır.',
         'locked' => 'Canlı dersler Öğretmen Premium ile açılır.',
+        // The public Live Lessons guide (/live-lessons-guide): the CRM card and
+        // the sidebar send a teacher there, and the list page carries its summary.
+        'guide_heading' => 'Canlı dersler nasıl kullanılır',
+        'guide_summary' => 'Bir oda açın, bağlantıyı öğrencinize gönderin, sonra bir telefonu ikinci kamera olarak klavyeye doğrultun. Rehberde kamera açıları, telefonun duvar piyanosunda, kuyruklu piyanoda ve dijital piyanoda nereye konulacağı, ışık, ses ve aylık :hours ders saatiniz anlatılıyor.',
+        'guide_cta' => 'Rehberin tamamını okuyun',
+        'guide_link' => 'Nasıl çalışır',
         'with_teacher' => 'Öğretmen: :name',
         'back' => 'Geri',
         'ended_title' => 'Bu ders sona erdi',

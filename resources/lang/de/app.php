@@ -893,6 +893,7 @@ return [
     ],
     'footer' => [
         'how_it_works_guide' => 'So funktioniert es',
+        'live_lessons_guide' => 'Leitfaden für Live-Unterricht',
         'find_teachers' => 'Lehrer & Schulen finden',
         'brand_description' => 'KI-gestütztes Gehörtraining für Musiker, Schüler, Lehrer und Musikschulen. Trainiere dein musikalisches Gehör mit personalisierten Übungen, interaktiven Tools, Fortschrittsverfolgung und KI-Echtzeit-Feedback.',
         'product' => 'Produkt',

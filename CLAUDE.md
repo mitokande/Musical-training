@@ -184,6 +184,18 @@ Ad-hoc video lessons a teacher starts from the CRM dashboard ("Live lesson" card
 
 Tests: `tests/Feature/DerslikLiveLessonTest.php` (20 tests, Derslik faked with `Http::fake`; outages are simulated with a flag because a second `Http::fake()` does not override earlier stubs).
 
+#### The Live Lessons guide page
+
+`/live-lessons-guide` (`LiveLessonGuideController`, view `pages.live-lessons-guide`) is the public, indexable explainer for the feature **and** the teacher's way into a lesson: the CRM dashboard card and the sidebar item both point here instead of starting a room, so the camera/phone setup sits one scroll under the start form. Registered in `config('locales.public_pages')` + `page_sections` (`live_lessons_guide`), so it carries canonical/hreflang/sitemap entries like any other public page, and `/{locale}/live-lessons-guide` runs the same controller (it is in the `$controllerPages` map in `routes/web.php`). English only for now — the other locales canonicalise to English until their `pages.live_lessons_guide` section lands.
+
+- The host panel at the top is the only part that changes with the reader: start form (premium teacher/school), upgrade (free teacher), "ask your teacher" (student), "create a teacher account" (guest). Route names there go through `User::crmRouteName()` — `crm_route()` reads the *current* route name to choose its namespace, and here that is `page.live-lessons-guide`, so a school account would otherwise be handed `teacher.*` URLs.
+- The five diagrams (`resources/views/pages/partials/live-lessons/*.blade.php`) are hand-drawn inline SVG with numbered badges; their labels live in the HTML legend beside each figure, so a longer translation cannot overflow the drawing.
+- **Purge trap.** This page extends `layouts.standalone`, which loads the *built* `marketing.css` — several Tailwind utilities (`sr-only`, `scroll-mt-20`, `order-*`, `h-auto`, `gap-y-3`, `sm:p-12`, `focus:border-purple-500`, `hover:bg-white/25`) are not in that build. New classes must be checked against `public/build/assets/marketing-*.css` (or the build re-run) — the CRM blades are exempt because `teacher/layouts/crm.blade.php` uses the Tailwind CDN.
+- Hour figures live in `config('plans.live_lessons')` (`monthly_hours` 50, `topup_hours` 50, `topup_price_usd` 5) and are injected as `:hours` / `:price`. **Nothing meters lesson time yet** — these are published figures, and the top-up pack is bought by writing to support, not through checkout.
+- `teacher.live_lessons.guide_*` (7 locales) carry the short version shown under `/teacher|school/live-lessons` (`_guide-teaser.blade.php`) and the card link. Footer link: `app.footer.live_lessons_guide`, in the Resources column.
+
+Tests: `tests/Feature/LiveLessonGuideTest.php`.
+
 #### Derslik — the other side
 
 Derslik is a separate project built for music lessons, **not** part of this repo and **not** on this server — changes to it are made there, not here.
