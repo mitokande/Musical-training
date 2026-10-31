@@ -63,7 +63,11 @@ class RegisteredUserController extends Controller
 
     private function generateUniqueUsername(string $name, string $surname): string
     {
-        $base = Str::slug($name.$surname, '');
+        // Both name fields allow 255 characters, so the slug of the two can
+        // overrun the 255-char `username` column — spam sign-ups that paste
+        // advertising copy into both fields turned that into a 500. Cap the
+        // base and leave room for the uniqueness counter.
+        $base = Str::substr(Str::slug($name.$surname, ''), 0, 40);
         $username = $base;
         $counter = 1;
 

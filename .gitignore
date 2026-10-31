@@ -33,3 +33,8 @@ auth.json
 .env.backup-20260705-121149
 .env.bak-trial-20260725124309
 *.patch
+# Guvenlik denetim ciktilari — depo GitHub'da PUBLIC.
+# Sunucu IP'si, acik port envanteri, henuz kapanmamis aciklar ve admin
+# adresleri icerir; asla commit edilmemeli.
+/GUVENLIK-RAPORU-*.md
+/guvenlik-temizlik-root.sh

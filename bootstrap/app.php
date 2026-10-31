@@ -2,6 +2,7 @@
 
 use App\Exceptions\Api\ApiException;
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\BlockAbusiveNetworks;
 use App\Http\Middleware\CheckPlanFeature;
 use App\Http\Middleware\CheckUserRestriction;
 use App\Http\Middleware\EnsureApiUserActive;
@@ -33,6 +34,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // First in the stack, ahead of the session: a request from a blocked
+        // datacentre range (config/security.php) is answered 403 without
+        // starting a session — so it writes no `sessions` row — and without
+        // reaching a route.
+        $middleware->prepend(BlockAbusiveNetworks::class);
+
         $middleware->alias([
             'admin' => AdminMiddleware::class,
             'teacher' => TeacherMiddleware::class,
