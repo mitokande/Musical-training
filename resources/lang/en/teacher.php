@@ -79,7 +79,7 @@ return [
         'upgrade_hint' => 'These tools are part of Teacher Premium.',
         'nav_students_title' => 'My Students',
         'nav_students_desc' => 'Students & relationships',
-        'nav_classes_title' => 'Classes',
+        'nav_classes_title' => 'My Classes',
         'nav_classes_desc' => 'Your group classes',
         'nav_assignments_title' => 'Assignments',
         'nav_assignments_desc' => 'Create & track assignments',
@@ -87,9 +87,9 @@ return [
         'nav_content_desc' => 'Documents, articles & videos',
         'nav_documents_title' => 'Photos & Certificates',
         'nav_documents_desc' => 'Public gallery on your profile',
-        'nav_profile_title' => 'Your Profile',
+        'nav_profile_title' => 'My Profile',
         'nav_profile_desc' => 'Public teacher profile',
-        'nav_calendar_title' => 'Your Calendar',
+        'nav_calendar_title' => 'My Calendar',
         'nav_calendar_desc' => 'Availability & bookings',
         'nav_settings_title' => 'Settings',
         'nav_settings_desc' => 'Account & preferences',
@@ -844,6 +844,31 @@ return [
         'status_review-reported' => 'Review reported for moderation.',
         'report' => 'Report',
         'reviews_count' => ':count reviews',
+    ],
+
+    // My Documents & Notes — the archive's own page (teacher.documents.index).
+    // The same TeacherMedia documents the My Content tab and the assignment
+    // media picker use; this namespace only covers what that page adds.
+    'documents' => [
+        'title' => 'My Documents & Notes',
+        'subtitle' => 'Sheet music and lesson material in one place — share it with students, attach it to assignments, open it in a live lesson.',
+        'card_desc' => 'Sheet music and lesson material',
+        'add_new' => 'Add new notes and material',
+        'file_label' => 'File',
+        'category_label' => 'Type',
+        'category_notes' => 'Notes',
+        'category_material' => 'Material',
+        'filter_all' => 'All',
+        'empty' => 'Nothing here yet. Add your first sheet or worksheet.',
+        'send_to_lesson' => 'Send to lesson',
+        'send_to_lesson_hint' => "The PDF lands in the lesson's sheet list; you open it on everyone's screen.",
+        'choose_lesson' => 'Which lesson?',
+        'sent' => 'Sent to the lesson.',
+        'pdf_only' => 'Only PDF files can be opened in a lesson.',
+        'lesson_gone' => 'That lesson is no longer open.',
+        'file_missing' => 'The file could not be found.',
+        'send_failed' => 'The lesson could not be reached. Please try again.',
+        'delete' => 'Delete',
     ],
 
     'content' => [

@@ -20,7 +20,11 @@
             colors: { primary: { 50:'#faf5ff',100:'#f3e8ff',600:'#9333ea',700:'#7c3aed' } }
         } } }
     </script>
-    <style>[x-cloak] { display: none !important; }</style>
+    <style>
+        [x-cloak] { display: none !important; }
+        /* The guide body below the lesson is written for the marketing layout. */
+        .light-card { background:#fff; border:1px solid rgba(0,0,0,0.07); box-shadow:0 2px 12px rgba(0,0,0,0.05); }
+    </style>
 </head>
 {{--
     A Derslik (meeting.harmoniva.app) lesson embedded on a Harmoniva page.
@@ -30,14 +34,25 @@
     on ready/joined we tell it to show this page's link in its own share button.
 --}}
 @php $ll = 'teacher.live_lessons'; @endphp
-<body class="font-sans bg-gray-950 text-gray-100 h-[100dvh] flex flex-col overflow-hidden">
+<body class="font-sans bg-gray-950 text-gray-100 min-h-[100dvh] flex flex-col">
 
-<header class="shrink-0 flex items-center gap-3 px-3 sm:px-5 h-14 border-b border-gray-800 bg-gray-900"
+<header class="sticky top-0 z-30 shrink-0 flex items-center gap-3 px-3 sm:px-5 h-14 border-b border-gray-800 bg-gray-900"
         @if($isTeacher) x-data="{ open: false, copied: false, canShare: typeof navigator.share === 'function' }" @endif>
-    <a href="{{ $links['back'] }}" class="p-2 -ml-1 text-gray-400 hover:text-white rounded-lg" title="{{ __($ll.'.back') }}" aria-label="{{ __($ll.'.back') }}">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+    {{-- Brand mark, then the one way out. The logo is deliberately not a link:
+         a second exit sitting next to the first is how someone leaves a running
+         lesson by accident. Same icon + gradient wordmark as the site footer,
+         because the full logo's wordmark is near-black and would vanish here. --}}
+    <span class="flex items-center gap-2 shrink-0">
+        <img src="{{ asset('images/logo-icon.png') }}" alt="Harmoniva" width="321" height="324" class="w-8 h-8 shrink-0">
+        <span aria-hidden="true" class="hidden sm:inline font-bold text-lg text-white tracking-tight leading-none">
+            <span style="background:linear-gradient(135deg,#c084fc,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">H</span>armoniva
+        </span>
+    </span>
+    <a href="{{ $links['back'] }}" title="{{ $links['back_label'] }}" aria-label="{{ $links['back_label'] }}"
+       class="inline-flex items-center gap-1.5 shrink-0 px-2 sm:px-2.5 py-1.5 text-xs font-semibold text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg transition">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">{{ $links['back_label'] }}</span>
     </a>
-    <img src="{{ asset('favicon.svg') }}" alt="" class="w-6 h-6 hidden sm:block">
     <div class="min-w-0 flex-1">
         <h1 class="text-sm font-bold truncate flex items-center gap-2">
             <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 text-[10px] font-bold uppercase tracking-wide shrink-0">
@@ -93,12 +108,46 @@
     @endif
 </header>
 
-<main class="flex-1 min-h-0 bg-black">
+<main class="shrink-0 bg-black" style="height:calc(100dvh - 3.5rem)">
     <iframe id="derslik" src="{{ $iframeSrc }}" title="{{ $lesson->title }}"
             allow="camera; microphone; display-capture; fullscreen; autoplay; screen-wake-lock; clipboard-write; web-share"
             allowfullscreen referrerpolicy="no-referrer"
             class="w-full h-full border-0 block"></iframe>
 </main>
+
+@if($isTeacher)
+    {{-- Under the lesson, never over it: the iframe above still fills the first
+         screen, and this is what a teacher finds when they scroll. --}}
+    <section class="flex-1 bg-[#FAF7F2] text-gray-700">
+        @if($guideExpanded)
+            @include('pages.partials.live-lessons.guide-body', ['embedded' => true])
+            <div class="max-w-5xl mx-auto px-4 pb-16">
+                <a href="{{ locale_url('/live-lessons-guide') }}"
+                   class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white rounded-xl shadow-sm hover:opacity-90 transition-all"
+                   style="background:linear-gradient(135deg,#9333ea,#7c3aed);">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> {{ __($ll.'.guide_cta') }}
+                </a>
+            </div>
+        @else
+            <div class="max-w-3xl mx-auto px-4 py-10">
+                <div class="light-card rounded-2xl p-6 sm:p-7">
+                    <h2 class="font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-purple-600"></i>
+                        {{ __($ll.'.guide_heading') }}
+                    </h2>
+                    <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+                        {{ __($ll.'.guide_summary', ['hours' => config('plans.live_lessons.monthly_hours')]) }}
+                    </p>
+                    <a href="{{ locale_url('/live-lessons-guide') }}"
+                       class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 text-sm font-bold text-white rounded-xl shadow-sm hover:opacity-90 transition-all"
+                       style="background:linear-gradient(135deg,#9333ea,#7c3aed);">
+                        <i data-lucide="book-open" class="w-4 h-4"></i> {{ __($ll.'.guide_cta') }}
+                    </a>
+                </div>
+            </div>
+        @endif
+    </section>
+@endif
 
 <script>
     (() => {

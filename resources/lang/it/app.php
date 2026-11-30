@@ -894,8 +894,10 @@ return [
     'footer' => [
         'how_it_works_guide' => 'Come funziona',
         'live_lessons_guide' => 'Guida alle lezioni live',
+        'live_lessons' => 'Lezioni live',
+        'community' => 'Community',
         'find_teachers' => 'Trova insegnanti e scuole',
-        'brand_description' => "Allenamento dell'orecchio con IA per musicisti, studenti, insegnanti e scuole di musica. Sviluppa il tuo orecchio musicale con esercizi personalizzati, strumenti interattivi, monitoraggio dei progressi e guida IA in tempo reale.",
+        'brand_description' => "Allenamento dell'orecchio personalizzato, lezioni online dal vivo con insegnanti veri, compiti e calendario per insegnanti e scuole, uno studio di pianoforte virtuale, giochi musicali e monitoraggio dei progressi, tutto in un unico posto.",
         'product' => 'Prodotto',
         'features' => 'Funzionalità',
         'learning_path' => 'Percorso di apprendimento',

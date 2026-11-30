@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\LiveLesson;
 use App\Models\TeacherProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,6 +43,18 @@ class LiveLessonGuideTest extends TestCase
         ]);
 
         return $user->fresh();
+    }
+
+    private function lessonFor(User $teacher): LiveLesson
+    {
+        return LiveLesson::create([
+            'teacher_id' => $teacher->id,
+            'title' => 'Piano lesson',
+            'derslik_room_id' => 'room1',
+            'teacher_url' => 'https://meeting.test/r/room1?t=TEACHERKEY',
+            'student_url' => 'https://meeting.test/r/room1',
+            'share_token' => LiveLesson::newShareToken(),
+        ]);
     }
 
     public function test_the_guide_is_public_and_explains_the_feature(): void
@@ -138,18 +151,55 @@ class LiveLessonGuideTest extends TestCase
             ->assertDontSee('name="title"', false);
     }
 
-    public function test_the_dashboard_card_sends_the_teacher_through_the_guide(): void
+    public function test_the_dashboard_card_still_starts_the_lesson_directly(): void
     {
-        $response = $this->actingAs($this->teacher())
+        // The guide never stands between a teacher and the room: the card keeps
+        // its own start form, and the guide shows up inside the room instead.
+        $this->actingAs($this->teacher())
+            ->get(route('teacher.dashboard'))
+            ->assertOk()
+            ->assertSee('action="'.route('teacher.live-lessons.store').'"', false);
+    }
+
+    public function test_a_locked_card_links_to_the_guide(): void
+    {
+        $this->actingAs($this->teacher(TeacherProfile::TIER_BASIC))
             ->get(route('teacher.dashboard'))
             ->assertOk()
             ->assertSee(url('/live-lessons-guide'), false);
+    }
 
-        // The inline start form moved onto the guide, so the card only links.
-        $this->assertStringNotContainsString(
-            'action="'.route('teacher.live-lessons.store').'"',
-            $response->getContent()
-        );
+    public function test_the_first_lesson_room_carries_the_whole_guide_and_then_collapses_it(): void
+    {
+        $teacher = $this->teacher();
+        $lesson = $this->lessonFor($teacher);
+
+        // First room: the guide in full, under the lesson.
+        $this->actingAs($teacher)
+            ->get($lesson->roomUrl())
+            ->assertOk()
+            ->assertSee(__('pages.live_lessons_guide.phone_title'))
+            ->assertSee(__('pages.live_lessons_guide.faq_title'));
+
+        $this->assertNotNull($teacher->fresh()->live_lesson_guide_seen_at);
+
+        // Every room after that: a heading, a paragraph and a link.
+        $this->actingAs($teacher->fresh())
+            ->get($lesson->roomUrl())
+            ->assertOk()
+            ->assertSee(__('teacher.live_lessons.guide_heading'))
+            ->assertSee(url('/live-lessons-guide'), false)
+            ->assertDontSee(__('pages.live_lessons_guide.phone_title'));
+    }
+
+    public function test_the_student_side_of_the_room_carries_no_guide(): void
+    {
+        $lesson = $this->lessonFor($this->teacher());
+
+        $this->get('/live/'.$lesson->share_token)
+            ->assertOk()
+            ->assertDontSee(__('pages.live_lessons_guide.phone_title'))
+            ->assertDontSee(__('teacher.live_lessons.guide_heading'));
     }
 
     public function test_the_lesson_list_page_carries_the_short_summary(): void

@@ -129,12 +129,38 @@ Route::get('/{locale}', function (string $locale) {
     app()->setLocale($locale);
     session(['locale' => $locale]);
 
+    // `welcome-legacy` is the previous landing template. The rebuilt one lives in
+    // `welcome` and reads its copy from `resources/lang/en/landing.php`; a locale
+    // moves over once that file exists translated for it, so no visitor is ever
+    // shown a page that is half in English.
+    $template = file_exists(resource_path("lang/{$locale}/landing.php")) ? 'welcome' : 'welcome-legacy';
+
     // See the `/` route: cache for guests only so the auth-aware nav stays correct.
-    return response()->view('welcome')->withHeaders(auth()->check()
+    return response()->view($template)->withHeaders(auth()->check()
         ? ['Cache-Control' => 'no-store, private']
         : ['Cache-Control' => 'public, max-age=300', 'Vary' => 'Cookie']);
 })->whereIn('locale', ['de', 'fr', 'es', 'pt', 'tr', 'it'])
     ->name('welcome.localized');
+
+// ── /a1 — temporary landing-page preview ──────────────────────────────────
+//
+// Staging URL for reworking the landing page without touching `/`. English only,
+// never cached (so edits show up on reload) and kept out of the index by the view's
+// `noindex, nofollow` meta tag plus the X-Robots-Tag header below. Deliberately NOT
+// disallowed in robots.txt, for the same reason as the /games/a|b|c A/B URLs: a
+// blocked path cannot be fetched, so Google would never read the noindex and the URL
+// would linger in Search Console instead of being dropped.
+//
+// Delete this route, `welcome-a1.blade.php` and `resources/lang/en/welcome_v2.php`
+// once the new copy has moved into `/`.
+Route::get('/a1', function () {
+    app()->setLocale('en');
+
+    return response()->view('welcome-a1')->withHeaders([
+        'Cache-Control' => 'no-store, private',
+        'X-Robots-Tag' => 'noindex, nofollow, noarchive',
+    ]);
+})->name('welcome.preview-a1');
 
 Route::get('/pricing/teachers-and-schools', function () {
     return view('pricing-teachers');

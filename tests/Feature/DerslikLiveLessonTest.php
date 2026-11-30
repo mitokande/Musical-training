@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\LiveLesson;
 use App\Models\TeacherProfile;
 use App\Models\User;
+use App\Services\Derslik\DerslikClient;
 use App\Services\Derslik\LiveLessonService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -192,7 +193,7 @@ class DerslikLiveLessonTest extends TestCase
 
     // ── Teacher room ─────────────────────────────────────────────────────────
 
-    public function test_the_teacher_room_embeds_the_teacher_url_with_embed_and_name(): void
+    public function test_the_teacher_room_embeds_the_teacher_url_with_embed_lang_and_name(): void
     {
         $teacher = $this->teacher();
         $lesson = $this->startLesson($teacher);
@@ -201,7 +202,7 @@ class DerslikLiveLessonTest extends TestCase
             ->get(route('live-lessons.room', $lesson))
             ->assertOk()
             ->assertHeader('Cache-Control', 'no-store, private')
-            ->assertSee(e(self::DERSLIK.'/r/room1?t=SECRETTEACHERKEY1&embed=1&name=Ay%C5%9Fe%20Y%C4%B1lmaz'), false)
+            ->assertSee(e(self::DERSLIK.'/r/room1?t=SECRETTEACHERKEY1&embed=1&lang=en&name=Ay%C5%9Fe%20Y%C4%B1lmaz'), false)
             ->assertSee($lesson->joinUrl())
             ->assertSee(route('teacher.live-lessons.end', $lesson), false);
     }
@@ -217,6 +218,57 @@ class DerslikLiveLessonTest extends TestCase
         $this->get(route('live-lessons.room', $lesson))->assertRedirect(route('login'));
     }
 
+    public function test_the_header_shows_the_brand_and_a_dashboard_button_that_fits_the_visitor(): void
+    {
+        $teacher = $this->teacher();
+        $lesson = $this->startLesson($teacher);
+
+        // Teacher: back to their own CRM dashboard.
+        $this->actingAs($teacher)
+            ->get(route('live-lessons.room', $lesson))
+            ->assertOk()
+            ->assertSee('images/logo-icon.png', false)
+            ->assertSee(__('teacher.nav.dashboard'));
+
+        // Signed-in student: back to the member dashboard.
+        $this->actingAs(User::factory()->create())
+            ->get(route('live-lessons.join', $lesson->share_token))
+            ->assertOk()
+            ->assertSee(route('dashboard'), false)
+            ->assertSee(__('app.nav.dashboard'));
+
+        // Guest: no dashboard exists for them, so the button goes home.
+        auth()->logout();
+        $this->get(route('live-lessons.join', $lesson->share_token))
+            ->assertOk()
+            ->assertSee(__('app.nav.home'))
+            ->assertDontSee(__('app.nav.dashboard'));
+    }
+
+    public function test_the_iframe_carries_the_locale_the_page_is_rendered_in(): void
+    {
+        $teacher = $this->teacher();
+        $teacher->update(['locale' => 'de']);
+        $lesson = $this->startLesson($teacher);
+
+        $this->actingAs($teacher->fresh())
+            ->get(route('live-lessons.room', $lesson))
+            ->assertOk()
+            ->assertSee(e('&embed=1&lang=de&name='), false)
+            ->assertDontSee('lang=en', false);
+    }
+
+    public function test_an_unknown_locale_falls_back_to_english_and_a_regional_tag_to_its_base(): void
+    {
+        $client = app(DerslikClient::class);
+
+        $this->assertSame('pt', $client->locale('pt-BR'));
+        $this->assertSame('tr', $client->locale('TR'));
+        $this->assertSame('it', $client->locale('it_IT'));
+        $this->assertSame('en', $client->locale('ja'));
+        $this->assertSame('en', $client->locale(''));
+    }
+
     // ── Student link ─────────────────────────────────────────────────────────
 
     public function test_a_guest_can_open_the_student_link_and_never_sees_the_teacher_key(): void
@@ -226,7 +278,7 @@ class DerslikLiveLessonTest extends TestCase
 
         $this->get(route('live-lessons.join', $lesson->share_token))
             ->assertOk()
-            ->assertSee(e(self::DERSLIK.'/r/room1?embed=1'), false)
+            ->assertSee(e(self::DERSLIK.'/r/room1?embed=1&lang=en'), false)
             ->assertSee('Ayşe Yılmaz')
             ->assertDontSee('SECRETTEACHERKEY');
     }
@@ -239,7 +291,7 @@ class DerslikLiveLessonTest extends TestCase
         $this->actingAs($student)
             ->get(route('live-lessons.join', $lesson->share_token))
             ->assertOk()
-            ->assertSee(e(self::DERSLIK.'/r/room1?embed=1&name=Can%20Demir'), false);
+            ->assertSee(e(self::DERSLIK.'/r/room1?embed=1&lang=en&name=Can%20Demir'), false);
     }
 
     public function test_the_teacher_opening_their_own_student_link_lands_in_the_teacher_room(): void

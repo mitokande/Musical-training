@@ -12,6 +12,13 @@ class TeacherMedia extends Model
 
     public const KIND_DOCUMENT = 'document'; // Private document archive (My Documents)
 
+    public const CATEGORY_NOTES = 'notes';       // Sheet music / notation
+
+    public const CATEGORY_MATERIAL = 'material'; // Lesson material (worksheets, method books, ...)
+
+    /** Documents uploaded before the split carry no category and list under "All". */
+    public const CATEGORIES = [self::CATEGORY_NOTES, self::CATEGORY_MATERIAL];
+
     public const VISIBILITY_PUBLIC = 'public';      // Herkese — shown on the public profile (photos/certificates)
 
     public const VISIBILITY_STUDENTS = 'students';  // Öğrencilerim — all of the teacher's active students
@@ -23,7 +30,7 @@ class TeacherMedia extends Model
     protected $table = 'teacher_media';
 
     protected $fillable = [
-        'teacher_profile_id', 'kind', 'disk', 'path', 'original_name',
+        'teacher_profile_id', 'kind', 'category', 'disk', 'path', 'original_name',
         'mime_type', 'size', 'title', 'visibility', 'sort_order',
     ];
 
@@ -54,6 +61,18 @@ class TeacherMedia extends Model
     {
         return str_starts_with((string) $this->mime_type, 'image/')
             || in_array(strtolower(pathinfo($this->original_name, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true);
+    }
+
+    /** True for PDFs — the only format Derslik's in-lesson sheet viewer opens. */
+    public function isPdf(): bool
+    {
+        return $this->mime_type === 'application/pdf'
+            || strtolower(pathinfo($this->original_name, PATHINFO_EXTENSION)) === 'pdf';
+    }
+
+    public function scopeDocuments($query)
+    {
+        return $query->where('kind', self::KIND_DOCUMENT);
     }
 
     public function scopePublic($query)

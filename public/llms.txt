@@ -1,6 +1,6 @@
 # Harmoniva
 
-> Harmoniva is a free, AI-powered ear training and music education platform for musicians, students, teachers, and music schools. It teaches aural skills — recognising notes, intervals, chords, scales, rhythm, and melodic dictation — through interactive browser exercises, a structured learning path, music games, and a virtual piano studio. All core exercises are free and playable without an account.
+> Harmoniva is an online music education platform for students, teachers, and music schools. It covers ear training (notes, intervals, chords, scales, rhythm, melodic dictation) through interactive browser exercises, a structured learning path, an exercise setup studio and AI-generated practice; arcade-style music games; a virtual piano studio; live online lessons taught in a browser lesson room built for instruments (four cameras, shared sheet music, music-grade audio); and a teaching CRM with assignments, scheduling, messaging and progress analytics. All core exercises are free and playable without an account; live lessons are hosted by teachers and joined from a link.
 
 ## Languages
 
@@ -52,5 +52,6 @@ The interface, the exercises and the learning material are localized, including 
 
 - [About](https://harmoniva.app/about): Mission and background.
 - [Contact](https://harmoniva.app/contact): Get in touch.
+- [Live Lessons](https://harmoniva.app/live-lessons-guide): How the browser lesson room works - four cameras, shared sheet music, phone-as-piano-camera, and what a Premium teacher plan includes.
 - [For Teachers](https://harmoniva.app/teachers): How teachers use Harmoniva with students.
 - [For Schools](https://harmoniva.app/schools): How music schools use Harmoniva.

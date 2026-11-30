@@ -870,7 +870,7 @@ return [
     ],
 
     'footer' => [
-        'brand_description' => 'AI-powered ear training for musicians, students, teachers, and music schools. Build your musical ear with personalized exercises, interactive tools, progress tracking, and real-time AI guidance.',
+        'brand_description' => 'Personalized ear training, live online lessons with real teachers, assignment and calendar tools for teachers and schools, a virtual piano studio, music games and progress tracking — all in one place.',
         'product' => 'Product',
         'features' => 'Features',
         'learning_path' => 'Learning Path',
@@ -890,6 +890,8 @@ return [
         'help_center' => 'Help Center',
         'how_it_works_guide' => 'How it Works',
         'live_lessons_guide' => 'Live lessons guide',
+        'live_lessons' => 'Live Lessons',
+        'community' => 'Community',
         'find_teachers' => 'Find Teachers & Schools',
         'faq' => 'FAQ',
         'articles' => 'Articles',

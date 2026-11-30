@@ -11,6 +11,7 @@ use App\Services\Teacher\CrmQuotaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TeacherMediaController extends Controller
@@ -47,6 +48,9 @@ class TeacherMediaController extends Controller
         $validated = $request->validate([
             'kind' => ['required', 'in:photo,document'],
             'title' => ['nullable', 'string', 'max:255'],
+            // Documents & Notes splits the archive; the My Content tab and the
+            // photo uploader send nothing and the column stays null.
+            'category' => ['nullable', Rule::in(TeacherMedia::CATEGORIES)],
             // Photos/certificates are always public; documents pick an archive scope.
             'visibility' => $isPhoto
                 ? ['nullable']
@@ -89,6 +93,7 @@ class TeacherMediaController extends Controller
 
         $profile->media()->create([
             'kind' => $validated['kind'],
+            'category' => $isPhoto ? null : ($validated['category'] ?? null),
             'disk' => $disk,
             'path' => $path,
             'original_name' => $originalName,

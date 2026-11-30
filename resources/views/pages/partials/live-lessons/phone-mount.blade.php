@@ -34,6 +34,15 @@
     </g>
     <circle cx="252" cy="118" r="4.5" fill="#a78bfa"/>
 
+    {{-- A hand on the keys, reaching in from the player's side --}}
+    <path d="M656 122 q-88 26 -160 70" fill="none" stroke="#ddd6fe" stroke-width="14" stroke-linecap="round"/>
+    <g transform="rotate(18 478 196)">
+        <ellipse cx="478" cy="194" rx="15" ry="8" fill="#fcd9bd" stroke="#c49a6c" stroke-width="1.5"/>
+        @foreach ([-12, -5, 2, 9] as $fx)
+            <rect x="{{ 478 + $fx }}" y="199" width="5" height="12" rx="2.5" fill="#fcd9bd" stroke="#c49a6c" stroke-width="1.2"/>
+        @endforeach
+    </g>
+
     {{-- Optical axis, keyboard plane and the angle between them --}}
     <line x1="252" y1="118" x2="330" y2="212" stroke="#f97316" stroke-width="2.5" stroke-dasharray="8 5"/>
     <line x1="330" y1="212" x2="470" y2="212" stroke="#f97316" stroke-width="2" stroke-dasharray="5 5"/>

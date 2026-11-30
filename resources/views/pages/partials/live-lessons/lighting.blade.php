@@ -7,6 +7,8 @@
         <marker id="llLightRay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill="#f59e0b"/>
         </marker>
+        <clipPath id="llLitHead"><circle cx="196" cy="100" r="34"/></clipPath>
+        <clipPath id="llDarkHead"><circle cx="438" cy="100" r="34"/></clipPath>
     </defs>
 
     {{-- Left: window in front, face lit --}}
@@ -17,12 +19,19 @@
         <line x1="76" y1="98" x2="150" y2="100"/>
         <line x1="76" y1="118" x2="150" y2="112"/>
     </g>
-    <circle cx="196" cy="100" r="34" fill="#fef9ec" stroke="#7c3aed" stroke-width="2.5"/>
-    <g fill="#7c3aed">
-        <circle cx="184" cy="92" r="3.5"/><circle cx="208" cy="92" r="3.5"/>
-    </g>
-    <path d="M184 112 q12 9 24 0" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M166 142 q30 -18 60 0 l4 28 h-68 z" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+    <circle cx="196" cy="100" r="34" fill="#fcd9bd" stroke="#c49a6c" stroke-width="2.5"/>
+    <g clip-path="url(#llLitHead)">
+        <path d="M162 100 q2 -38 34 -38 q32 0 34 38 q-14 -20 -34 -20 q-20 0 -34 20 z" fill="#4a3f38"/>
+    </g>
+    <g fill="#3f3a36">
+        <ellipse cx="184" cy="96" rx="3.4" ry="3.8"/><ellipse cx="208" cy="96" rx="3.4" ry="3.8"/>
+    </g>
+    <g fill="none" stroke="#3f3a36" stroke-width="2" stroke-linecap="round">
+        <path d="M178 87 q6 -4 12 -1"/><path d="M202 86 q6 -3 12 1"/>
+    </g>
+    <path d="M196 101 l-5 11 q-1 2 5 2" fill="none" stroke="#c49a6c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M185 121 q11 8 22 0" fill="none" stroke="#c0795c" stroke-width="2.5" stroke-linecap="round"/>
     <g>
         <circle cx="286" cy="34" r="12" fill="#16a34a"/>
         <path d="M280 34 l4 4 l8 -9" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
@@ -36,8 +45,11 @@
         <line x1="552" y1="98" x2="488" y2="100"/>
         <line x1="552" y1="118" x2="488" y2="114"/>
     </g>
-    <circle cx="438" cy="100" r="34" fill="#374151"/>
     <path d="M408 142 q30 -18 60 0 l4 28 h-68 z" fill="#4b5563"/>
+    <circle cx="438" cy="100" r="34" fill="#374151"/>
+    <g clip-path="url(#llDarkHead)">
+        <path d="M404 100 q2 -38 34 -38 q32 0 34 38 q-14 -20 -34 -20 q-20 0 -34 20 z" fill="#1f2937"/>
+    </g>
     <g>
         <circle cx="602" cy="34" r="12" fill="#dc2626"/>
         <path d="M597 29 l10 10 M607 29 l-10 10" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>

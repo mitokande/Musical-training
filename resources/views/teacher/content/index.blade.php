@@ -25,13 +25,13 @@
 <div x-data="{ tab: '{{ session('status') === 'video-saved' || session('status') === 'video-deleted' ? 'videos' : (session('status') === 'article-shared' ? 'articles' : 'documents') }}',
     shareOpen: false, shareAction: '', shareTitle: '', shareMeta: '', shareIds: [], shareIsArticle: false }">
 
-    {{-- Tab bar: My Documents · My Articles · My Videos --}}
+    {{-- Tab bar: My Articles · My Documents · My Videos --}}
     <div class="inline-flex p-1 mb-6 bg-gray-100 rounded-2xl">
-        <button type="button" @click="tab='documents'" :class="tab==='documents' ? 'bg-white shadow text-primary-700' : 'text-gray-500 hover:text-gray-700'" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-[15px] font-semibold transition">
-            <i data-lucide="folder" class="w-4 h-4"></i> {{ crm_trans($c.'.tab_documents') }}
-        </button>
         <button type="button" @click="tab='articles'" :class="tab==='articles' ? 'bg-white shadow text-primary-700' : 'text-gray-500 hover:text-gray-700'" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-[15px] font-semibold transition">
             <i data-lucide="newspaper" class="w-4 h-4"></i> {{ crm_trans($c.'.tab_articles') }}
+        </button>
+        <button type="button" @click="tab='documents'" :class="tab==='documents' ? 'bg-white shadow text-primary-700' : 'text-gray-500 hover:text-gray-700'" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-[15px] font-semibold transition">
+            <i data-lucide="folder" class="w-4 h-4"></i> {{ crm_trans($c.'.tab_documents') }}
         </button>
         <button type="button" @click="tab='videos'" :class="tab==='videos' ? 'bg-white shadow text-primary-700' : 'text-gray-500 hover:text-gray-700'" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-[15px] font-semibold transition">
             <i data-lucide="video" class="w-4 h-4"></i> {{ crm_trans($c.'.tab_videos') }}

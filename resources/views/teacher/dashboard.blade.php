@@ -74,12 +74,53 @@
         </div>
     @endif
 
-    {{-- Live lesson (Derslik): start a lesson and share its link --}}
-    @if($liveLessonsEnabled)
-        @include('teacher.live-lessons._card', ['lessons' => $openLiveLessons, 'canHost' => $capabilities['hostLiveLessons']])
-    @endif
+    {{-- Row 1: Upcoming lessons · Live lesson. With Derslik switched off the
+         remaining card takes the full width rather than sitting in a half row. --}}
+    <div class="grid @if($liveLessonsEnabled) sm:grid-cols-2 @endif gap-5 mb-6">
+        {{-- Upcoming lessons --}}
+        <div class="card p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-gray-900 flex items-center gap-2">
+                    <i data-lucide="calendar-check" class="w-4 h-4 text-green-600"></i>
+                    {{ crm_trans('dashboard.upcoming_lessons') }}
+                </h2>
+                <a href="{{ crm_route('calendar.index') }}" class="text-xs font-semibold text-primary-600 hover:text-primary-800">{{ crm_trans('nav.calendar') }} →</a>
+            </div>
+            @forelse($upcomingLessons as $appointment)
+                <div class="flex items-center gap-3 py-2.5 border-b border-gray-50 last:border-0">
+                    <div class="w-9 h-9 rounded-full bg-green-50 text-green-700 flex items-center justify-center text-sm font-bold shrink-0">
+                        {{ strtoupper(substr($appointment->student->name, 0, 1)) }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-semibold text-gray-800 truncate">{{ $appointment->student->name }} {{ $appointment->student->surname }}</p>
+                        <p class="text-xs text-gray-500">{{ $appointment->starts_at->timezone($tz)->format('D, M j · H:i') }}</p>
+                    </div>
+                    @if($appointment->roomIsOpen())
+                        <a href="{{ route('lessons.room', $appointment) }}" class="px-2.5 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-lg transition shrink-0" title="{{ crm_trans('lesson_room.start_lesson') }}">
+                            <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                        </a>
+                    @elseif($appointment->meeting_url)
+                        <a href="{{ $appointment->meeting_url }}" target="_blank" rel="noopener" class="p-1.5 text-green-600 hover:text-green-800" title="{{ crm_trans('my_appointments.join') }}">
+                            <i data-lucide="video" class="w-4 h-4"></i>
+                        </a>
+                    @endif
+                </div>
+            @empty
+                <p class="text-sm text-gray-400">{{ crm_trans($ap.'.no_upcoming') }}</p>
+            @endforelse
+        </div>
 
-    {{-- Row 1: Notifications & Messages · Appointment requests · Upcoming lessons --}}
+        {{-- Live lesson (Derslik): start a lesson and share its link --}}
+        @if($liveLessonsEnabled)
+            @include('teacher.live-lessons._card', [
+                'lessons' => $openLiveLessons,
+                'canHost' => $capabilities['hostLiveLessons'],
+                'cardClass' => '',
+            ])
+        @endif
+    </div>
+
+    {{-- Row 2: Notifications & Messages · Appointment requests · My Students --}}
     <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-6">
         {{-- Notifications & Messages --}}
         <div class="card p-6 flex flex-col">
@@ -133,37 +174,26 @@
             @endforelse
         </div>
 
-        {{-- Upcoming lessons --}}
-        <div class="card p-6">
+        {{-- My Students — built like the two cards beside it: heading on the top
+             line, then a flex-1 tile grid, so the three headings sit on one line. --}}
+        <div class="card p-6 flex flex-col">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="font-bold text-gray-900 flex items-center gap-2">
-                    <i data-lucide="calendar-check" class="w-4 h-4 text-green-600"></i>
-                    {{ crm_trans('dashboard.upcoming_lessons') }}
+                    <i data-lucide="users" class="w-4 h-4 text-primary-600"></i>
+                    {{ crm_trans('dashboard.nav_students_title') }}
                 </h2>
-                <a href="{{ crm_route('calendar.index') }}" class="text-xs font-semibold text-primary-600 hover:text-primary-800">{{ crm_trans('nav.calendar') }} →</a>
+                <a href="{{ crm_route('students.index') }}" class="text-xs font-semibold text-primary-600 hover:text-primary-800">{{ crm_trans('nav.students') }} &rarr;</a>
             </div>
-            @forelse($upcomingLessons as $appointment)
-                <div class="flex items-center gap-3 py-2.5 border-b border-gray-50 last:border-0">
-                    <div class="w-9 h-9 rounded-full bg-green-50 text-green-700 flex items-center justify-center text-sm font-bold shrink-0">
-                        {{ strtoupper(substr($appointment->student->name, 0, 1)) }}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-gray-800 truncate">{{ $appointment->student->name }} {{ $appointment->student->surname }}</p>
-                        <p class="text-xs text-gray-500">{{ $appointment->starts_at->timezone($tz)->format('D, M j · H:i') }}</p>
-                    </div>
-                    @if($appointment->roomIsOpen())
-                        <a href="{{ route('lessons.room', $appointment) }}" class="px-2.5 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-lg transition shrink-0" title="{{ crm_trans('lesson_room.start_lesson') }}">
-                            <i data-lucide="video" class="w-3.5 h-3.5"></i>
-                        </a>
-                    @elseif($appointment->meeting_url)
-                        <a href="{{ $appointment->meeting_url }}" target="_blank" rel="noopener" class="p-1.5 text-green-600 hover:text-green-800" title="{{ crm_trans('my_appointments.join') }}">
-                            <i data-lucide="video" class="w-4 h-4"></i>
-                        </a>
-                    @endif
-                </div>
-            @empty
-                <p class="text-sm text-gray-400">{{ crm_trans($ap.'.no_upcoming') }}</p>
-            @endforelse
+            <div class="grid grid-cols-2 gap-3 flex-1">
+                <a href="{{ crm_route('students.index') }}" class="group flex flex-col items-center justify-center p-4 bg-gray-50 hover:bg-primary-50 rounded-xl transition text-center">
+                    <p class="text-2xl font-bold text-gray-900 group-hover:text-primary-700">{{ $studentStats['active_students'] }}</p>
+                    <p class="text-sm text-gray-500 mt-1">{{ crm_trans('dashboard.stat_active_students') }}</p>
+                </a>
+                <a href="{{ crm_route('students.index') }}" class="group flex flex-col items-center justify-center p-4 bg-gray-50 hover:bg-primary-50 rounded-xl transition text-center">
+                    <p class="text-2xl font-bold {{ $studentStats['pending_students'] > 0 ? 'text-amber-600' : 'text-gray-900' }}">{{ $studentStats['pending_students'] }}</p>
+                    <p class="text-sm text-gray-500 mt-1">{{ __('school.dashboard.stat_pending_students') }}</p>
+                </a>
+            </div>
         </div>
 
     </div>
@@ -326,12 +356,12 @@
     </div>
     @endif
 
-    {{-- Row 3: My Students · Classes · Assignments --}}
+    {{-- Row 4: My Classes · Assignments · My Content --}}
     <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-6">
         @foreach([
-            ['route' => 'students.index', 'icon' => 'users', 'title' => 'nav_students_title', 'desc' => 'nav_students_desc'],
             ['route' => 'classes.index', 'icon' => 'school', 'title' => 'nav_classes_title', 'desc' => 'nav_classes_desc'],
             ['route' => 'assignments.index', 'icon' => 'clipboard-list', 'title' => 'nav_assignments_title', 'desc' => 'nav_assignments_desc'],
+            ['route' => 'content.index', 'icon' => 'folder', 'title' => 'nav_content_title', 'desc' => 'nav_content_desc'],
         ] as $navCard)
             <a href="{{ crm_route($navCard['route']) }}" class="card p-6 flex items-center gap-4 hover:border-primary-200 hover:shadow-md transition group">
                 <div class="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
@@ -346,10 +376,21 @@
         @endforeach
     </div>
 
-    {{-- Row 4: My Content · Photos & Certificates --}}
+    {{-- Row 5: My Documents & Notes · Photos & Certificates --}}
     <div class="grid sm:grid-cols-2 gap-5 mb-6">
+        {{-- Written out rather than added to the loop below: its labels live in
+             the documents namespace, not under dashboard.*. --}}
+        <a href="{{ crm_route('documents.index') }}" class="card p-6 flex items-center gap-4 hover:border-primary-200 hover:shadow-md transition group">
+            <div class="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
+                <i data-lucide="library-big" class="w-6 h-6 text-primary-600"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="font-bold text-gray-900 group-hover:text-primary-700">{{ crm_trans('documents.title') }}</p>
+                <p class="text-sm text-gray-500">{{ crm_trans('documents.card_desc') }}</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-gray-300 ml-auto shrink-0"></i>
+        </a>
         @foreach([
-            ['url' => crm_route('content.index'), 'icon' => 'folder', 'title' => 'nav_content_title', 'desc' => 'nav_content_desc'],
             ['url' => crm_route('profile.edit').'#media', 'icon' => 'image', 'title' => 'nav_documents_title', 'desc' => 'nav_documents_desc'],
         ] as $navCard)
             <a href="{{ $navCard['url'] }}" class="card p-6 flex items-center gap-4 hover:border-primary-200 hover:shadow-md transition group">
@@ -365,7 +406,7 @@
         @endforeach
     </div>
 
-    {{-- Row 5: Your Profile · Your Calendar · Settings --}}
+    {{-- Row 6: My Profile · My Calendar · Settings --}}
     <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-6">
         @foreach([
             ['route' => 'profile.edit', 'icon' => 'user-pen', 'title' => 'nav_profile_title', 'desc' => 'nav_profile_desc'],

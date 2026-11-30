@@ -36,10 +36,20 @@ class LiveLessonRoomController extends Controller
                 ->withErrors(['live_lesson' => __('teacher.live_lessons.ended_notice')]);
         }
 
+        // The whole guide sits under the lesson the first time a teacher opens a
+        // room — the moment the camera and phone advice is actually worth
+        // reading — and collapses to a summary with a link from then on.
+        // saveQuietly: opening a lesson is not the member editing their account.
+        $firstRoom = $user->live_lesson_guide_seen_at === null;
+        if ($firstRoom) {
+            $user->forceFill(['live_lesson_guide_seen_at' => now()])->saveQuietly();
+        }
+
         return $this->render($liveLesson, true, $liveLesson->teacher_url, $user->fullName(), [
             'back' => route($user->crmRouteName('dashboard')),
+            'back_label' => __('teacher.nav.dashboard'),
             'end' => route($user->crmRouteName('live-lessons.end'), $liveLesson),
-        ]);
+        ], $firstRoom);
     }
 
     public function join(Request $request, string $token)
@@ -56,14 +66,19 @@ class LiveLessonRoomController extends Controller
             return response()->view('lessons.live-room-ended', ['lesson' => $lesson], 410);
         }
 
+        // A guest has no dashboard to go back to, so the header button says Home.
         return $this->render($lesson, false, $lesson->student_url, $user?->fullName(), [
             'back' => $user ? route('dashboard') : url('/'),
+            'back_label' => $user ? __('app.nav.dashboard') : __('app.nav.home'),
         ]);
     }
 
-    private function render(LiveLesson $lesson, bool $isTeacher, string $derslikUrl, ?string $name, array $links)
+    private function render(LiveLesson $lesson, bool $isTeacher, string $derslikUrl, ?string $name, array $links, bool $guideExpanded = false)
     {
-        $query = ['embed' => '1'];
+        // embed=1 strips Derslik's own chrome; lang makes its UI match the
+        // language this page is rendered in (Harmoniva and Derslik share the
+        // same seven codes); name prefills the join form.
+        $query = ['embed' => '1', 'lang' => $this->derslik->locale()];
         if (filled($name)) {
             $query['name'] = $name;
         }
@@ -77,6 +92,7 @@ class LiveLessonRoomController extends Controller
                 'derslikOrigin' => $this->derslik->origin(),
                 'shareUrl' => $lesson->joinUrl(),
                 'links' => $links,
+                'guideExpanded' => $guideExpanded,
             ])
             // The teacher page holds a credential-bearing URL; keep it out of caches and referrers.
             ->header('Cache-Control', 'no-store, private')

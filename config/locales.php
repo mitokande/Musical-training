@@ -14,7 +14,9 @@ return [
         'es' => 'es_ES',
         'de' => 'de_DE',
         'fr' => 'fr_FR',
-        'pt' => 'pt_PT',
+        // The Portuguese copy is Brazilian throughout (usuário/celular/arquivo,
+        // never utilizador/telemóvel/ficheiro), so the social locale says so.
+        'pt' => 'pt_BR',
         'tr' => 'tr_TR',
         'it' => 'it_IT',
     ],

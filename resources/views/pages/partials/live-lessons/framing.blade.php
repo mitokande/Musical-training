@@ -23,8 +23,14 @@
                 <rect x="{{ 20 + $k * 15 }}" y="{{ 104 - $k * 2.67 }}" width="7" height="20" rx="1"/>
             @endforeach
         </g>
-        <ellipse cx="78" cy="106" rx="20" ry="13" fill="#fcd9bd" stroke="#d9a677" stroke-width="1.5"/>
-        <ellipse cx="150" cy="92" rx="20" ry="13" fill="#fcd9bd" stroke="#d9a677" stroke-width="1.5"/>
+        @foreach ([[78, 104, -10], [150, 90, -10]] as [$hx, $hy, $hr])
+            <g transform="translate({{ $hx }},{{ $hy }}) rotate({{ $hr }})">
+                <ellipse cx="0" cy="0" rx="15" ry="9" fill="#fcd9bd" stroke="#c49a6c" stroke-width="1.2"/>
+                @foreach ([[-12, 5, 12], [-5, 6, 14], [2, 6, 14], [9, 5, 11]] as [$fx, $fy, $fh])
+                    <rect x="{{ $fx }}" y="{{ $fy }}" width="5" height="{{ $fh }}" rx="2.5" fill="#fcd9bd" stroke="#c49a6c" stroke-width="1.2"/>
+                @endforeach
+            </g>
+        @endforeach
     </g>
     <rect x="16" y="20" width="190" height="112" rx="8" fill="none" stroke="#16a34a" stroke-width="2.5"/>
     <g>
@@ -42,7 +48,12 @@
                 <rect x="{{ 294 + $k * 11 }}" y="78" width="4" height="7" rx="1"/>
             @endforeach
         </g>
-        <ellipse cx="316" cy="82" rx="8" ry="5" fill="#fcd9bd"/>
+        <g transform="translate(316,80) rotate(-7)">
+            <ellipse cx="0" cy="0" rx="7" ry="4" fill="#fcd9bd" stroke="#c49a6c" stroke-width="0.8"/>
+            @foreach ([-5, -1.5, 2, 5] as $fx)
+                <rect x="{{ $fx }}" y="2.5" width="2.4" height="6" rx="1.2" fill="#fcd9bd" stroke="#c49a6c" stroke-width="0.8"/>
+            @endforeach
+        </g>
     </g>
     <rect x="225" y="20" width="190" height="112" rx="8" fill="none" stroke="#dc2626" stroke-width="2.5"/>
     <g>
@@ -60,7 +71,12 @@
                 <line x1="{{ 434 + $i * 13 }}" y1="85" x2="{{ 434 + $i * 13 }}" y2="99"/>
             @endfor
         </g>
-        <ellipse cx="520" cy="82" rx="18" ry="7" fill="#fcd9bd" stroke="#d9a677" stroke-width="1.5"/>
+        <g transform="translate(520,80)">
+            <ellipse cx="0" cy="0" rx="18" ry="6" fill="#fcd9bd" stroke="#c49a6c" stroke-width="1.2"/>
+            @foreach ([-13, -6, 1, 8] as $fx)
+                <rect x="{{ $fx }}" y="3" width="5" height="5" rx="2" fill="#fcd9bd" stroke="#c49a6c" stroke-width="1"/>
+            @endforeach
+        </g>
     </g>
     <rect x="434" y="20" width="190" height="112" rx="8" fill="none" stroke="#dc2626" stroke-width="2.5"/>
     <g>

@@ -66,6 +66,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'plan_expires_at' => 'datetime',
             'trial_started_at' => 'datetime',
             'trial_ends_at' => 'datetime',
+            'live_lesson_guide_seen_at' => 'datetime',
             'deleted_at' => 'datetime',
             'deletion_meta' => 'array',
         ];

@@ -31,8 +31,19 @@ $footerCurrent = $footerLanguages[$footerLocale] ?? $footerLanguages['en'];
 
             {{-- A. Brand Column --}}
             <div class="col-span-2 sm:col-span-2 lg:col-span-2">
+                {{--
+                    The mark is one artwork: a near-black rounded square with the note
+                    on it, the same file the top bar uses. Up there it sits on a light
+                    page and reads; here on bg-gray-950 the square dissolves into the
+                    background and only the note floats. A light tile gives it back the
+                    surface it was drawn for, so the footer shows the same crisp icon as
+                    the header. Inline style, not utilities: the footer renders on the
+                    landing page too and p-1.5 is absent from the compiled landing.css.
+                --}}
                 <div class="flex items-center gap-2.5 mb-4">
-                    <img src="{{ asset('images/logo-icon.png') }}" alt="" class="w-[48px] h-[48px] sm:w-[52px] sm:h-[52px] shrink-0">
+                    <span class="shrink-0 inline-flex items-center justify-center" style="background:#fff;border-radius:12px;padding:1.5px;">
+                        <img src="{{ asset('images/logo-icon.png') }}" alt="" width="512" height="512" style="width:42px;height:42px;display:block;">
+                    </span>
                     <span class="font-bold text-2xl text-white tracking-tight leading-none">
                         <span style="background:linear-gradient(135deg,#c084fc,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">H</span>armoniva
                     </span>
@@ -79,6 +90,7 @@ $footerCurrent = $footerLanguages[$footerLocale] ?? $footerLanguages['en'];
                     <li><a href="{{ locale_url('/ai-exercises') }}"    class="ft-link">{{ __('app.footer.ai_exercises') }}</a></li>
                     <li><a href="{{ locale_url('/piano-studio') }}"    class="ft-link">{{ __('app.footer.piano_studio') }}</a></li>
                     <li><a href="{{ locale_url('/games') }}"           class="ft-link">{{ __('app.footer.music_games') }}</a></li>
+                    <li><a href="{{ locale_url('/live-lessons-guide') }}" class="ft-link">{{ __('app.footer.live_lessons') }}</a></li>
                     <li><a href="{{ locale_url('/progress') }}"        class="ft-link">{{ __('app.footer.progress_tracking') }}</a></li>
                     <li><a href="{{ locale_url('/pricing') }}"         class="ft-link">{{ __('app.footer.pricing') }}</a></li>
                 </ul>
@@ -91,6 +103,7 @@ $footerCurrent = $footerLanguages[$footerLocale] ?? $footerLanguages['en'];
                     <li><a href="{{ locale_url('/students') }}"      class="ft-link">{{ __('app.footer.for_students') }}</a></li>
                     <li><a href="{{ locale_url('/teachers') }}"      class="ft-link">{{ __('app.footer.for_teachers') }}</a></li>
                     <li><a href="{{ locale_url('/schools') }}"       class="ft-link">{{ __('app.footer.for_music_schools') }}</a></li>
+                    <li><a href="{{ locale_url('/live-lessons-guide') }}" class="ft-link">{{ __('app.footer.live_lessons_guide') }}</a></li>
                     <li><a href="{{ locale_url('/piano-learners') }}" class="ft-link">{{ __('app.footer.for_piano_learners') }}</a></li>
                     <li><a href="{{ locale_url('/request-demo') }}"  class="ft-link">{{ __('app.footer.request_demo') }}</a></li>
                 </ul>
@@ -102,11 +115,11 @@ $footerCurrent = $footerLanguages[$footerLocale] ?? $footerLanguages['en'];
                 <ul class="space-y-2.5 text-sm">
                     <li><a href="{{ locale_url('/help') }}"               class="ft-link">{{ __('app.footer.help_center') }}</a></li>
                     <li><a href="{{ locale_url('/how-it-works') }}"       class="ft-link">{{ __('app.footer.how_it_works_guide') }}</a></li>
-                    <li><a href="{{ locale_url('/live-lessons-guide') }}"  class="ft-link">{{ __('app.footer.live_lessons_guide') }}</a></li>
                     <li><a href="{{ locale_url('/find-teachers') }}"      class="ft-link">{{ __('app.footer.find_teachers') }}</a></li>
                     <li><a href="{{ locale_url('/faq') }}"                class="ft-link">{{ __('app.footer.faq') }}</a></li>
                     <li><a href="{{ locale_url('/blog') }}"               class="ft-link">{{ __('app.footer.articles') }}</a></li>
                     <li><a href="{{ locale_url('/ear-training-guide') }}" class="ft-link">{{ __('app.footer.ear_training_guide') }}</a></li>
+                    <li><a href="{{ locale_url('/community-feed') }}" class="ft-link">{{ __('app.footer.community') }}</a></li>
                     <li><a href="{{ locale_url('/music-theory-basics') }}" class="ft-link">{{ __('app.footer.music_theory_basics') }}</a></li>
                     <li><a href="{{ locale_url('/contact') }}"            class="ft-link">{{ __('app.footer.contact_support') }}</a></li>
                 </ul>
@@ -239,7 +252,11 @@ $footerCurrent = $footerLanguages[$footerLocale] ?? $footerLanguages['en'];
             --}}
             <div class="flex flex-col-reverse sm:flex-row items-center sm:justify-between gap-3">
                 <p class="text-xs text-gray-600">&copy; 2026 Harmoniva. {{ __('app.footer.copyright') }}</p>
-                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-500">
+                {{-- The gap is repeated as an inline style on purpose: gap-x-5/gap-y-2
+                     are present in the compiled marketing.css but not in landing.css, so
+                     on the landing page the utilities alone leave these five links
+                     touching each other. The inline value holds on every page. --}}
+                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-500" style="column-gap:20px;row-gap:8px;">
                     <a href="{{ locale_url('/privacy-policy') }}"   class="hover:text-white transition-colors">{{ __('app.footer.privacy_policy') }}</a>
                     <a href="{{ locale_url('/terms-of-service') }}" class="hover:text-white transition-colors">{{ __('app.footer.terms_of_service') }}</a>
                     <a href="{{ locale_url('/cookie-policy') }}"    class="hover:text-white transition-colors">{{ __('app.footer.cookie_policy') }}</a>

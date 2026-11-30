@@ -893,7 +893,7 @@ return [
         ],
     ],
     'footer' => [
-        'brand_description' => 'Müzisyenler, öğrenciler, öğretmenler ve müzik okulları için kişiselleştirilmiş kulak eğitimi platformu. Size özel egzersizler, interaktif araçlar, ödev oluşturma sistemi, ayrıntılı ilerleme takibi ve gerçek zamanlı rehberlikle müzik kulağınızı geliştirin.',
+        'brand_description' => 'Kişiselleştirilmiş kulak eğitimi, gerçek öğretmenlerle canlı çevrimiçi dersler, öğretmen ve okullar için ödev ve takvim araçları, sanal piyano stüdyosu, müzik oyunları ve ilerleme takibi — hepsi tek bir yerde.',
         'product' => 'Ürün',
         'features' => 'Özellikler',
         'learning_path' => 'Öğrenme Yolu',
@@ -913,6 +913,8 @@ return [
         'help_center' => 'Yardım Merkezi',
         'how_it_works_guide' => 'Nasıl Çalışır',
         'live_lessons_guide' => 'Canlı ders rehberi',
+        'live_lessons' => 'Canlı Dersler',
+        'community' => 'Topluluk',
         'find_teachers' => 'Öğretmen ve Okul Bul',
         'faq' => 'Sık Sorulan Sorular',
         'articles' => 'Makaleler',

@@ -6,6 +6,7 @@ use App\Http\Controllers\Teacher\TeacherCalendarController;
 use App\Http\Controllers\Teacher\TeacherClassController;
 use App\Http\Controllers\Teacher\TeacherContentController;
 use App\Http\Controllers\Teacher\TeacherDashboardController;
+use App\Http\Controllers\Teacher\TeacherDocumentController;
 use App\Http\Controllers\Teacher\TeacherInvitationController;
 use App\Http\Controllers\Teacher\TeacherLiveLessonController;
 use App\Http\Controllers\Teacher\TeacherMediaController;
@@ -100,6 +101,12 @@ Route::post('/assignments/{assignment}/send', [TeacherAssignmentController::clas
 Route::post('/assignments/{assignment}/duplicate', [TeacherAssignmentController::class, 'duplicate'])->name('assignments.duplicate');
 Route::post('/assignments/{assignment}/archive', [TeacherAssignmentController::class, 'archive'])->name('assignments.archive');
 Route::delete('/assignments/{assignment}', [TeacherAssignmentController::class, 'destroy'])->name('assignments.destroy');
+
+// My Documents & Notes — the archive's own page. Uploading, sharing, downloading
+// and deleting stay on the media.* routes above, so there is one write path.
+Route::get('/documents', [TeacherDocumentController::class, 'index'])->name('documents.index');
+Route::post('/documents/{media}/send-to-lesson', [TeacherDocumentController::class, 'sendToLesson'])
+    ->middleware('throttle:20,1')->name('documents.send-to-lesson');
 
 // Package 3: Messaging + calendar
 Route::get('/content', [TeacherContentController::class, 'index'])->name('content.index');

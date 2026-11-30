@@ -894,8 +894,10 @@ return [
     'footer' => [
         'how_it_works_guide' => 'Cómo funciona',
         'live_lessons_guide' => 'Guía de clases en directo',
+        'live_lessons' => 'Clases en directo',
+        'community' => 'Comunidad',
         'find_teachers' => 'Buscar profesores y escuelas',
-        'brand_description' => 'Entrenamiento auditivo con IA para músicos, estudiantes, profesores y escuelas de música. Desarrolla tu oído musical con ejercicios personalizados, herramientas interactivas, seguimiento del progreso y guía de IA en tiempo real.',
+        'brand_description' => 'Entrenamiento auditivo personalizado, clases online en directo con profesores reales, tareas y calendario para profesores y escuelas, un estudio de piano virtual, juegos musicales y seguimiento del progreso, todo en un mismo lugar.',
         'product' => 'Producto',
         'features' => 'Características',
         'learning_path' => 'Ruta de aprendizaje',

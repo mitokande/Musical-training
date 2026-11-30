@@ -170,7 +170,7 @@
 
         @if(app(\App\Services\Derslik\DerslikClient::class)->configured())
             @if($caps['hostLiveLessons'])
-                <a href="{{ locale_url('/live-lessons-guide') }}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm {{ crm_route_is('live-lessons.*') ? 'active' : 'text-gray-700' }}">
+                <a href="{{ crm_route('live-lessons.index') }}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm {{ crm_route_is('live-lessons.*') ? 'active' : 'text-gray-700' }}">
                     <i data-lucide="video" class="w-[18px] h-[18px]"></i> {{ crm_trans('nav.live_lessons') }}
                 </a>
             @else
@@ -183,6 +183,10 @@
 
         <a href="{{ crm_route('profile.edit') }}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm {{ crm_route_is('profile.*') ? 'active' : 'text-gray-700' }}">
             <i data-lucide="user-pen" class="w-[18px] h-[18px]"></i> {{ crm_trans('nav.profile') }}
+        </a>
+
+        <a href="{{ crm_route('documents.index') }}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm {{ crm_route_is('documents.*') ? 'active' : 'text-gray-700' }}">
+            <i data-lucide="library-big" class="w-[18px] h-[18px]"></i> {{ crm_trans('documents.title') }}
         </a>
 
         <a href="{{ crm_route('content.index') }}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm {{ crm_route_is('content.*', 'articles.*') ? 'active' : 'text-gray-700' }}">
