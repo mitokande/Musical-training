@@ -14,7 +14,8 @@
         <p class="text-xs text-gray-400 mb-4">
             A view is one visit; returning later in the session is another. Time is how long the screen was actually visible —
             time with the app in the background does not count — as a median, so one screen left open all afternoon does not
-            speak for everyone. <em>Exit</em> is the share of visits that were the session's last. Onboarding is broken into its beats.
+            speak for everyone. <em>Exit</em> is the share of visits that were the session's last. <em>Seen</em> is how much of
+            a screen's scrolling content the median visit had on screen, where there is more than fits. Onboarding is broken into its beats.
         </p>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -27,6 +28,7 @@
                         <th class="py-2 pr-4 font-medium text-right">Avg. time</th>
                         <th class="py-2 pr-4 font-medium text-right">Entries</th>
                         <th class="py-2 pr-4 font-medium text-right">Exit</th>
+                        <th class="py-2 pr-4 font-medium text-right">Seen</th>
                         <th class="py-2 pr-4 font-medium text-right">Taps</th>
                         <th class="py-2 font-medium">Most often next</th>
                     </tr>
@@ -44,6 +46,7 @@
                             <td class="py-2 pr-4 text-right text-gray-500">{{ $screen['avgSeconds'] === null ? '—' : $screen['avgSeconds'].'s' }}</td>
                             <td class="py-2 pr-4 text-right text-gray-600">{{ number_format($screen['entries']) }}</td>
                             <td class="py-2 pr-4 text-right {{ ($screen['exitRate'] ?? 0) >= 40 ? 'text-red-600 font-semibold' : '' }}">@include('admin.app-analytics._rate', ['value' => $screen['exitRate']])</td>
+                            <td class="py-2 pr-4 text-right text-gray-600">{{ isset($scroll[$name]['medianDepth']) ? $scroll[$name]['medianDepth'].'%' : '—' }}</td>
                             <td class="py-2 pr-4 text-right">{{ number_format($screen['taps']) }}</td>
                             <td class="py-2 text-xs font-mono text-gray-600">
                                 @foreach ($next as $to => $count)
@@ -52,7 +55,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="py-6 text-center text-gray-400">No screen views in this range.</td></tr>
+                        <tr><td colspan="10" class="py-6 text-center text-gray-400">No screen views in this range.</td></tr>
                     @endforelse
                 </tbody>
             </table>

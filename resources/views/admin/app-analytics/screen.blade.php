@@ -3,6 +3,7 @@
 @section('page-title', 'Mobile App — Screen')
 
 @php
+    use App\Services\Telemetry\GestureAnalytics;
     use App\Services\Telemetry\JourneyAnalytics;
 @endphp
 
@@ -64,6 +65,120 @@
                 <h3 class="text-sm font-semibold text-gray-700 mb-1">How long it stays up</h3>
                 <p class="text-xs text-gray-400 mb-2">Visits by visible time.</p>
                 <div id="dwellChart"></div>
+            </div>
+        </div>
+
+        {{-- Where fingers land, and how far down the screen they get. Both come from
+             app builds that report them; a range with none says so instead of drawing zero. --}}
+        @php
+            $cell = 20;
+            $mapWidth = GestureAnalytics::COLUMNS * $cell;
+            $mapHeight = GestureAnalytics::ROWS * $cell;
+        @endphp
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="card p-5">
+                <h3 class="text-sm font-semibold text-gray-700 mb-1">Where it gets touched</h3>
+                @if (($heat['placed'] ?? 0) === 0)
+                    <p class="text-sm text-gray-400 mt-3">
+                        No tap in this range says where it landed.
+                        @if (($heat['unplaced'] ?? 0) > 0)
+                            The {{ number_format($heat['unplaced']) }} recorded here came from an app build older than the one that reports it.
+                        @endif
+                    </p>
+                @else
+                    <p class="text-xs text-gray-400 mb-3">
+                        {{ number_format($heat['placed']) }} taps, placed by their share of the window so every phone lines up.
+                        Darker is more; the numbers mark the middle of where each control is tapped.
+                        @if ($heat['unplaced'] > 0) {{ number_format($heat['unplaced']) }} more came without a position. @endif
+                    </p>
+                    <svg viewBox="-2 -2 {{ $mapWidth + 4 }} {{ $mapHeight + 4 }}" class="w-full max-w-[220px] mx-auto" role="img"
+                         aria-label="Heatmap of {{ number_format($heat['placed']) }} taps on {{ $name }}">
+                        <rect x="0" y="0" width="{{ $mapWidth }}" height="{{ $mapHeight }}" rx="18" fill="#f9fafb" stroke="#e5e7eb" stroke-width="2"/>
+                        @foreach ($heat['cells'] as $c)
+                            {{-- Square root, so one very busy button does not wash out everything else. --}}
+                            <rect x="{{ $c['col'] * $cell + 1 }}" y="{{ $c['row'] * $cell + 1 }}" width="{{ $cell - 2 }}" height="{{ $cell - 2 }}" rx="4"
+                                  fill="#7e22ce" fill-opacity="{{ round(0.12 + 0.83 * sqrt($c['taps'] / $heat['peak']), 2) }}">
+                                <title>{{ number_format($c['taps']) }} {{ $c['taps'] === 1 ? 'tap' : 'taps' }}</title>
+                            </rect>
+                        @endforeach
+                        @foreach ($heat['controls'] as $i => $control)
+                            @php
+                                $cx = min($mapWidth - 10, max(10, $control['x'] * $mapWidth / 1000));
+                                $cy = min($mapHeight - 10, max(10, $control['y'] * $mapHeight / 1000));
+                            @endphp
+                            <g>
+                                <title>{{ $control['control'] ?? 'unnamed' }} · {{ number_format($control['taps']) }} taps</title>
+                                <circle cx="{{ round($cx, 1) }}" cy="{{ round($cy, 1) }}" r="9" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+                                <text x="{{ round($cx, 1) }}" y="{{ round($cy + 3.5, 1) }}" text-anchor="middle" font-size="10" font-weight="600" fill="#111827">{{ $i + 1 }}</text>
+                            </g>
+                        @endforeach
+                    </svg>
+                    <div class="flex items-center justify-center gap-2 mt-2 text-[11px] text-gray-500">
+                        <span>1 tap</span>
+                        <span class="flex gap-0.5">
+                            @foreach ([0.12, 0.33, 0.54, 0.75, 0.95] as $step)
+                                <span class="w-4 h-2 rounded-sm" style="background: rgba(126, 34, 206, {{ $step }})"></span>
+                            @endforeach
+                        </span>
+                        <span>{{ number_format($heat['peak']) }} in one spot</span>
+                    </div>
+                    <ol class="mt-4 space-y-1">
+                        @foreach ($heat['controls'] as $i => $control)
+                            <li class="flex items-baseline gap-2 text-xs">
+                                <span class="flex-none w-4 h-4 rounded-full border border-gray-700 text-[10px] font-semibold text-gray-900 flex items-center justify-center">{{ $i + 1 }}</span>
+                                <span class="font-mono truncate {{ $control['control'] === null ? 'text-amber-600 italic' : 'text-gray-800' }}">{{ $control['control'] ?? 'unnamed' }}</span>
+                                <span class="ml-auto text-gray-500 whitespace-nowrap">{{ number_format($control['taps']) }}</span>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
+            </div>
+
+            <div class="card p-5 lg:col-span-2">
+                <h3 class="text-sm font-semibold text-gray-700 mb-1">How far down it gets</h3>
+                @if (! $scroll)
+                    <p class="text-sm text-gray-400 mt-3">
+                        Nothing measured in this range. Either the screen fits without scrolling, or its visits came from an app
+                        build older than the one that reports it.
+                    </p>
+                @else
+                    <p class="text-xs text-gray-400 mb-4">
+                        Over the {{ number_format($scroll['visits']) }} visits where there was more than fits on screen. A visit counts
+                        as reaching a point once that much of the content had been on screen, scrolled to or not.
+                    </p>
+                    <dl class="grid grid-cols-3 gap-4 mb-5">
+                        <div>
+                            <dt class="text-xs text-gray-500">Scrolled at all</dt>
+                            <dd class="text-2xl font-semibold text-gray-900">{{ $scroll['scrolled'] === null ? '—' : $scroll['scrolled'].'%' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-gray-500">Median visit saw</dt>
+                            <dd class="text-2xl font-semibold text-gray-900">{{ $scroll['medianDepth'] === null ? '—' : $scroll['medianDepth'].'%' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-gray-500">Content length</dt>
+                            <dd class="text-2xl font-semibold text-gray-900">{{ $scroll['medianPages'] === null ? '—' : $scroll['medianPages'].'×' }} <span class="text-xs font-normal text-gray-500">the screen</span></dd>
+                        </div>
+                    </dl>
+                    <div class="space-y-2">
+                        @foreach ($scroll['reach'] as $mark => $share)
+                            <div>
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-800">{{ GestureAnalytics::REACH_LABELS[$mark] }}</span>
+                                    <span class="text-gray-500">{{ $share === null ? '—' : $share.'% of visits' }}</span>
+                                </div>
+                                <div class="h-1.5 bg-gray-100 rounded mt-0.5"><div class="h-1.5 rounded bg-purple-500/70" style="width: {{ min(100, $share ?? 0) }}%"></div></div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if (($swipes['swipes'] ?? 0) > 0)
+                    <p class="text-xs text-gray-500 mt-5 pt-4 border-t border-gray-100">
+                        <span class="font-semibold text-gray-800">{{ $swipes['share'] }}%</span> of the {{ number_format($swipes['arrivals']) }}
+                        arrivals from another screen were a swipe between tabs rather than a tap.
+                    </p>
+                @endif
             </div>
         </div>
 

@@ -36,7 +36,18 @@ final class EventPresenter
                 'icon' => $p('kind') === 'long' ? 'hand' : 'mouse-pointer-click',
                 'tone' => 'tap',
                 'title' => $p('id') ?? 'unnamed control',
-                'detail' => self::extras($props, ['id', 'kind']) ?: ($p('kind') === 'long' ? 'long press' : null),
+                // Where the finger was is the heatmap's to show, not a line of text.
+                'detail' => self::extras($props, ['id', 'kind', 'x', 'y']) ?: ($p('kind') === 'long' ? 'long press' : null),
+            ],
+            'scroll' => [
+                'icon' => 'move-vertical',
+                'tone' => 'tap',
+                'title' => $p('moved') ? 'Scrolled to '.$p('depth').'%' : 'Did not scroll',
+                'detail' => self::join([
+                    $p('moved') ? null : 'saw '.$p('depth').'%',
+                    $p('pages') !== null ? $p('pages').' screens long' : null,
+                    $p('id'),
+                ]),
             ],
             'app_open' => [
                 'icon' => 'power',
@@ -147,7 +158,7 @@ final class EventPresenter
             'setting_changed' => ['icon' => 'settings', 'tone' => 'setting', 'title' => 'Changed '.$p('key'), 'detail' => 'to '.self::scalar($p('value'))],
             'api_error' => ['icon' => 'server-crash', 'tone' => 'error', 'title' => 'Server error '.$p('status'), 'detail' => self::join([$p('method').' '.$p('path'), $p('code')])],
             'js_error' => ['icon' => 'bug', 'tone' => 'error', 'title' => ($p('fatal') ? 'Crash: ' : 'Error: ').$p('name'), 'detail' => $p('message')],
-            'screen' => ['icon' => 'smartphone', 'tone' => 'nav', 'title' => (string) $p('name'), 'detail' => $p('path')],
+            'screen' => ['icon' => 'smartphone', 'tone' => 'nav', 'title' => (string) $p('name'), 'detail' => self::join([$p('path'), $p('via') === 'swipe' ? 'by swipe' : null])],
             'onboarding_step' => ['icon' => 'footprints', 'tone' => 'nav', 'title' => 'onboarding/'.$p('beat'), 'detail' => ($p('index') + 1).' of '.$p('total')],
             default => ['icon' => 'circle-dot', 'tone' => 'system', 'title' => $name, 'detail' => self::extras($props, [])],
         };

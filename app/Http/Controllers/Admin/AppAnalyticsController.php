@@ -7,6 +7,7 @@ use App\Models\AppEvent;
 use App\Services\Telemetry\AnalyticsRange;
 use App\Services\Telemetry\AppAnalytics;
 use App\Services\Telemetry\EventMetrics;
+use App\Services\Telemetry\GestureAnalytics;
 use App\Services\Telemetry\JourneyAnalytics;
 use App\Services\Telemetry\UserJourneys;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class AppAnalyticsController extends Controller
         private readonly JourneyAnalytics $journeys,
         private readonly EventMetrics $events,
         private readonly UserJourneys $users,
+        private readonly GestureAnalytics $gestures,
     ) {}
 
     private function cached(AnalyticsRange $range, string $what, callable $compute): mixed
@@ -137,18 +139,22 @@ class AppAnalyticsController extends Controller
         ]);
     }
 
-    /** Every screen: traffic, time, arrivals and exits, and what gets tapped where. */
+    /** Every screen: traffic, time, arrivals and exits, how far it is scrolled, and what gets tapped where. */
     public function screens(Request $request)
     {
         $range = AnalyticsRange::fromRequest($request);
         $screens = $this->cached($range, 'screens', fn () => $this->journeys->screens($range));
         $viewers = array_map(fn ($screen) => $screen['viewers'] ?? 0, $screens['screens']);
         $taps = $this->cached($range, 'taps', fn () => $this->journeys->taps($range, null, $viewers, 60));
+        $scroll = $this->cached($range, 'scroll', fn () => $this->gestures->scroll($range));
 
-        return view('admin.app-analytics.screens', ['range' => $range, 'taps' => $taps] + $screens);
+        return view('admin.app-analytics.screens', ['range' => $range, 'taps' => $taps, 'scroll' => $scroll] + $screens);
     }
 
-    /** One screen: where people come from, where they go, how long they stay, what they touch. */
+    /**
+     * One screen: where people come from, where they go, how long they stay,
+     * what they touch and where on it, and how far down it they get.
+     */
     public function screen(Request $request)
     {
         $range = AnalyticsRange::fromRequest($request);
@@ -167,8 +173,12 @@ class AppAnalyticsController extends Controller
         $taps = $screen
             ? $this->cached($range, 'taps:'.md5($name), fn () => $this->journeys->taps($range, $name, [$name => $screen['viewers'] ?? 0], 100))
             : [];
+        $key = md5($name);
 
         return view('admin.app-analytics.screen', [
+            'heat' => $screen ? $this->cached($range, 'heat:'.$key, fn () => $this->gestures->heatmap($range, $name)) : null,
+            'scroll' => $screen ? ($this->cached($range, 'scroll:'.$key, fn () => $this->gestures->scroll($range, $name))[$name] ?? null) : null,
+            'swipes' => $screen ? $this->cached($range, 'swipes:'.$key, fn () => $this->gestures->swipes($range, $name)) : null,
             'range' => $range,
             'name' => $name,
             'screen' => $screen,

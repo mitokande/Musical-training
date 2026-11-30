@@ -379,7 +379,8 @@ class JourneyAnalytics
             ->get()
             ->map(fn ($row) => [
                 'screen' => $row->screen,
-                'control' => $row->control,
+                // MySQL unquotes a JSON null into the word; SQLite hands back a real one.
+                'control' => $row->control === 'null' ? null : $row->control,
                 'taps' => (int) $row->taps,
                 'tappers' => (int) $row->tappers,
                 'reach' => isset($viewers[$row->screen]) ? self::rate((int) $row->tappers, $viewers[$row->screen]) : null,

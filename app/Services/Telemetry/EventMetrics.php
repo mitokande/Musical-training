@@ -167,7 +167,8 @@ class EventMetrics
             ->toBase()
             ->get()
             ->map(fn ($row) => [
-                'value' => $row->value,
+                // MySQL unquotes a JSON null into the word; SQLite hands back a real one.
+                'value' => $expression !== $by && $row->value === 'null' ? null : $row->value,
                 'events' => (int) $row->events,
                 'installs' => (int) $row->installs,
                 'share' => self::rate((int) $row->events, $total),

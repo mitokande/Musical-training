@@ -311,7 +311,7 @@ class UserJourneys
                     $visits[$open]['ms'] += (int) $since->diffInMilliseconds($at);
                     $visits[$open]['timed'] = true;
                 }
-                $visits[] = ['screen' => $node, 'at' => $at, 'offset' => $start ? (int) CarbonImmutable::parse($start)->diffInSeconds($at) : 0, 'ms' => 0, 'timed' => false, 'items' => $before];
+                $visits[] = ['screen' => $node, 'at' => $at, 'offset' => $start ? (int) CarbonImmutable::parse($start)->diffInSeconds($at) : 0, 'ms' => 0, 'timed' => false, 'swiped' => ($props['via'] ?? null) === 'swipe', 'items' => $before];
                 $before = [];
                 $open = array_key_last($visits);
                 $since = $at;

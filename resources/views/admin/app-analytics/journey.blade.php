@@ -182,6 +182,9 @@
                                         @if ($visit['timed'])
                                             <span class="text-xs text-gray-500">{{ EventPresenter::duration($visit['ms']) }} on screen</span>
                                         @endif
+                                        @if ($visit['swiped'] ?? false)
+                                            <span class="text-xs text-gray-500">by swipe</span>
+                                        @endif
                                         <a href="{{ route('admin.app-analytics.screen', ['name' => $visit['screen']]) }}" class="text-[11px] text-gray-400 hover:text-purple-600">screen stats</a>
                                     </div>
                                     @if ($visit['items'])
